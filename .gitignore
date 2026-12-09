@@ -2,4 +2,17 @@
 .env
 .env.*
 CLAUDE.local.md
-.design/
+!.env.example
+
+# 렌더한 영상·음성 (용량이 커서 PC에만 둠)
+content/**/*.mp4
+content/**/*.m4a
+content/**/ig-state*.json
+
+# 조사용 원본 데이터 (PC에만 둠)
+datasets/raw/
+datasets/normalized/
+
+# OpenRig가 만드는 파일
+.openrig/
+.claude/plugins/

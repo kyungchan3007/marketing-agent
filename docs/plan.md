@@ -37,7 +37,7 @@ brief.md → facts.md(모든 주장에 1차 출처와 기준일) → draft.md �
 
 | 스킬 | 넣는 방법 |
 |---|---|
-| 마케팅 스킬 8개(brand-review, campaign-plan, competitive-brief, content-creation, draft-content, email-sequence, performance-report, seo-audit) | Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)의 marketing 플러그인(Apache-2.0). 복사하지 않고 `GUIDE.md`에 설치 명령으로 안내: `claude plugin marketplace add anthropics/knowledge-work-plugins` → `claude plugin install marketing@knowledge-work-plugins` |
+| 마케팅 스킬 8개(brand-review, campaign-plan, competitive-brief, content-creation, draft-content, email-sequence, performance-report, seo-audit) | Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)의 marketing 플러그인(Apache-2.0). 비개발자도 바로 쓰도록 `.agents/skills/`에 원본 그대로 넣고 라이선스를 같이 둔다. `.claude/skills`는 이 폴더로 연결한다 |
 | OpenRig 스킬(rigs, openrig-skills), refocusing | 팀 기능을 쓸 때 필요. `GUIDE.md`에 설치 방법 안내 |
 | 템플릿 자체 스킬(onboard, add-rule, add-reference) | 이 저장소에 직접 만든다 |
 
