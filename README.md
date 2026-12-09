@@ -5,6 +5,10 @@
 - PC에 설치한 AI 도구(Claude Code, Codex 등)에서 동작해요. 웹 채팅에서는 쓸 수 없어요.
 - 팀 운영은 [OpenRig](https://github.com/mvschwarz/openrig), 팀원 화면은 herdr를 써요.
 
+## 먼저 둘러보기
+
+내려받은 폴더의 **`onboarding.html`을 더블클릭**하면 브라우저에서 열려요. 이 팀이 어떻게 생겼는지, 혼자 쓰기·팀으로 쓰기를 어떻게 시작하는지 그림으로 보여 줘요. 인터넷 연결 없이도 열려요(연결돼 있으면 글꼴이 더 예쁘게 나와요).
+
 ## 시작하기
 
 1. 이 저장소를 내려받아요. **git 정보 없이** 파일만 받으면 돼요.
@@ -23,6 +27,7 @@
 
 | 폴더 | 내용 |
 |---|---|
+| `onboarding.html` | 처음 보는 사람을 위한 안내 페이지. 브라우저로 열어요 |
 | `AGENTS.md` | 팀 설계. 모든 AI 도구가 읽어요 |
 | `GUIDE.md` | 사용 설명서. 사람용 안내와 AI용 절차 |
 | `context/` | 서비스, 채널, 규칙, 교정 기록 |
@@ -37,4 +42,4 @@
 
 ## 포함된 외부 자료
 
-`.agents/skills/`의 마케팅 스킬 8개는 Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)의 marketing 플러그인에서 가져왔어요. Apache-2.0 라이선스이고, 원문은 `.agents/skills/LICENSE-marketing-skills`에 있어요.
+`onboarding.html`의 3D 아이콘은 [3dicons](https://3dicons.co)(CC0), 글꼴은 Google Fonts의 Jua(OFL)예요. `.agents/skills/`의 마케팅 스킬 8개는 Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)의 marketing 플러그인에서 가져왔어요. Apache-2.0 라이선스이고, 원문은 `.agents/skills/LICENSE-marketing-skills`에 있어요.
