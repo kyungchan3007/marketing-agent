@@ -1523,6 +1523,9 @@ document.documentElement.classList.add('js');
 // 사용법 캐러셀: 위아래 화살표로 한 단계씩
 (() => {
   const tabs = [...document.querySelectorAll('.modes [role=tab]')];
+  // 짧은 단계로 넘어갈 때 페이지가 짧아지면 브라우저가 화면을 끌어올린다. 한 번 보인 높이 아래로는 줄이지 않는다.
+  const guide = document.getElementById('guide');
+  const holdHeight = () => { guide.style.minHeight = Math.max(parseFloat(guide.style.minHeight) || 0, guide.offsetHeight) + 'px'; };
   const decks = {};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.deck').forEach(deck => {
@@ -1535,6 +1538,7 @@ document.documentElement.classList.add('js');
     const go = i => {
       i = Math.max(0, Math.min(slides.length - 1, i));
       if (i === cur) return;
+      holdHeight();
       const from = view.offsetHeight;
       slides[cur].hidden = true; slides[cur].classList.remove('in-down', 'in-up');
       const s = slides[i]; s.hidden = false; s.classList.remove('in-down', 'in-up');
@@ -1549,7 +1553,7 @@ document.documentElement.classList.add('js');
       count.textContent = i + 1;
       prev.disabled = i === 0; next.disabled = i === slides.length - 1;
       const top = view.getBoundingClientRect().top;
-      if (top < 0) view.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (top < 0) view.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });   // 카드 위가 화면 밖일 때만 위를 맞춘다
     };
     prev.disabled = true;
     prev.addEventListener('click', () => go(cur - 1));
@@ -1564,6 +1568,7 @@ document.documentElement.classList.add('js');
     decks[deck.id.replace('deck-', '')] = { deck, go };
   });
   const select = (name, focus) => {
+    holdHeight();
     tabs.forEach(t => {
       const key = t.id.replace('tab-', ''), on = key === name;
       t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
