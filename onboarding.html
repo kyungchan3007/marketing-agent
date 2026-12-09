@@ -168,9 +168,9 @@ p { margin: 0 0 1em; max-width: 34em; }
 .sub { margin: 1.4em 0 0.3em; font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 22px; }
 .guide { padding: 96px 24px 120px; background: var(--paper); }
 .guide-inner { max-width: 1060px; margin: 0 auto; }
-.guide-inner .modes { max-width: 760px; }
+.guide-inner .modes { max-width: calc(100% - 92px); }   /* 오른쪽 끝을 카드와 맞춤 (화살표 칸 64 + 간격 28) */
 .guide h2 { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: clamp(30px, 4vw, 44px); margin: 0 0 0.3em; }
-.guide .lead { color: var(--ink-soft); margin: 0 0 1.6em; max-width: 36em; }
+.guide .lead { color: var(--ink-soft); margin: 0 0 1.4em; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .modes [role=tab] { text-align: left; padding: 16px 18px; border-radius: 18px; border: 2px solid #dbe7f5; background: #fff; color: var(--ink-soft);
   font: inherit; cursor: pointer; display: grid; gap: 2px; transition: border-color .2s, background .2s; }
@@ -199,11 +199,11 @@ p { margin: 0 0 1em; max-width: 34em; }
 @keyframes slideInUp { from { opacity: 0; transform: translateY(-28px); } to { opacity: 1; transform: none; } }
 .slide-no { margin: 0 0 4px !important; font-size: 13px; font-weight: 700; color: var(--orange) !important; }
 .slide h3 { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 26px; margin: 0 0 0.4em; }
-.slide p { color: var(--ink-soft); margin: 0 0 0.6em; max-width: 40em; }
+.slide p { color: var(--ink-soft); margin: 0 0 0.6em; }
 .slide p b { color: var(--ink); }
 .slide .install { max-width: none; }
 .slide .small { font-size: 14px; }
-.deck-nav { position: sticky; top: calc(50vh - 80px); display: grid; justify-items: center; gap: 10px; }
+.deck-nav { position: sticky; top: 90px; display: grid; justify-items: center; gap: 10px; }
 .deck-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
   background: var(--orange); box-shadow: 0 5px 0 var(--orange-deep); transition: transform .15s, box-shadow .15s, opacity .2s; }
 .deck-btn svg { width: 26px; height: 26px; fill: none; stroke: var(--paper); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -224,6 +224,7 @@ p { margin: 0 0 1em; max-width: 34em; }
 .linkish { font: inherit; font-weight: 700; color: var(--orange); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .deck { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-inner .modes { max-width: none; }
   .deck-rail { display: none; }
   .deck-view { padding: 24px 20px 22px; border-radius: 22px; }
   .deck-nav { position: sticky; bottom: 14px; top: auto; z-index: 5; margin-top: 14px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 18px;
@@ -235,6 +236,11 @@ p { margin: 0 0 1em; max-width: 34em; }
 .ask { display: inline-flex; align-items: baseline; gap: 10px; margin: 0.2em 0 0.7em !important; padding: 9px 14px; border-radius: 16px 16px 16px 4px;
   background: #fff3ea; color: var(--ink) !important; font-weight: 600; max-width: 100%; }
 .ask span { font-size: 12px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+.facts { list-style: none; margin: 0 0 0.9em; padding: 0; display: grid; gap: 6px; color: var(--ink-soft); font-size: 15px; }
+.facts li { position: relative; padding-left: 30px; }   /* 번호 목록(.flow)과 글자 시작을 맞춤 */
+.facts li::before { content: ""; position: absolute; left: 8px; top: 0.68em; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.slide > * + .install, .slide > .flow, .slide > .roles, .slide > .win { margin-top: 0.2em; }
+.slide .ask { display: flex; width: fit-content; }
 .win { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: #eef4fb; }
 .win p, .win li { color: var(--ink-soft); }
 .win ol { margin: 0.4em 0 0.6em; padding-left: 1.3em; display: grid; gap: 4px; }
@@ -898,149 +904,173 @@ tools/             <i>스크립트 (고치지 않아요)</i>
 <section class="guide" id="guide" aria-labelledby="guide-title">
   <div class="guide-inner">
     <h2 id="guide-title">이제 실제로 써 볼까요</h2>
-    <p class="lead">명령어는 몰라도 돼요. 템플릿 폴더를 AI 도구로 열고 단계마다 적힌 말을 그대로 하면, AI가 <code>GUIDE.md</code>를 읽고 대신 해요. 쓰는 방법은 두 가지예요. 처음이라면 혼자 쓰기부터 해 보세요.</p>
+    <p class="lead">폴더를 AI 도구로 열고, 단계마다 적힌 말을 AI에게 하면 돼요.</p>
 
     <div class="modes" role="tablist" aria-label="쓰는 방법">
       <button type="button" role="tab" id="tab-solo" aria-controls="deck-solo" aria-selected="true">
-        <b>혼자 쓰기</b><span>AI 하나, 대화 하나로. 설치 없이 바로</span>
+        <b>혼자 쓰기</b><span>AI 하나가 역할을 바꿔 가며 · 설치 없음</span>
       </button>
       <button type="button" role="tab" id="tab-team" aria-controls="deck-team" aria-selected="false" tabindex="-1">
-        <b>팀으로 쓰기</b><span>OpenRig로 AI 여러 명이 동시에</span>
+        <b>팀으로 쓰기</b><span>AI 여러 명이 동시에 · OpenRig 필요</span>
       </button>
     </div>
-    <p class="deck-hint">위아래 화살표 버튼이나 키보드 ↑ ↓ 로 단계를 넘겨요.</p>
   </div>
   <div class="deck" id="deck-solo" role="tabpanel" aria-labelledby="tab-solo" aria-roledescription="carousel" aria-label="혼자 쓰기" tabindex="0">
     <nav class="deck-rail" aria-label="혼자 쓰기 단계 목록">
       <ol>
-        <li><button type="button" data-to="0" aria-current="step">준비물은 AI 도구 하나</button></li>
-        <li><button type="button" data-to="1">내 서비스 알려 주기</button></li>
-        <li><button type="button" data-to="2">그냥 일을 시켜요</button></li>
-        <li><button type="button" data-to="3">보고 고쳐 달라고 해요</button></li>
+        <li><button type="button" data-to="0" aria-current="step">준비하기</button></li>
+        <li><button type="button" data-to="1">내 서비스 설정</button></li>
+        <li><button type="button" data-to="2">일 시키기</button></li>
+        <li><button type="button" data-to="3">확인하고 고치기</button></li>
         <li><button type="button" data-to="4">릴스 만들기</button></li>
-        <li><button type="button" data-to="5">인스타에 올리기</button></li>
-        <li><button type="button" data-to="6">마음에 안 든 건 규칙으로 남겨요</button></li>
-        <li><button type="button" data-to="7">대화가 길어지면 새 대화로</button></li>
-        <li><button type="button" data-to="8">익숙해지면 팀으로</button></li>
+        <li><button type="button" data-to="5">인스타 올리기</button></li>
+        <li><button type="button" data-to="6">규칙 남기기</button></li>
+        <li><button type="button" data-to="7">새 대화로 잇기</button></li>
+        <li><button type="button" data-to="8">팀으로 바꾸기</button></li>
       </ol>
     </nav>
     <div class="deck-view">
       <article class="slide" aria-labelledby="solo-s1">
         <p class="slide-no">1 / 9단계</p>
-        <h3 id="solo-s1">준비물은 AI 도구 하나</h3>
-        <p>Claude Code나 Codex 중 쓰는 것 하나만 있으면 돼요. OpenRig, tmux, herdr는 필요 없어요.</p>
-        <p><b>템플릿은 ZIP으로 내려받아요.</b> git 정보 없이 파일만 받는 거라 원본 저장소와 연결되지 않아서, 실수로 올라갈 일이 없어요. <a class="linkish" href="https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip">ZIP 내려받기</a></p>
-<pre class="install"><i># 터미널이 편하다면</i>
+        <h3 id="solo-s1">준비하기</h3>
+        <ul class="facts">
+          <li>필요한 것: Claude Code 또는 Codex 하나</li>
+          <li><a class="linkish" href="https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip">ZIP 내려받기</a> → 압축 풀기 → 그 폴더에서 AI 도구 열기</li>
+          <li>git 정보 없이 받아서 원본 저장소에 올라갈 일이 없어요</li>
+        </ul>
+<pre class="install"><i># 터미널로 받을 때</i>
 curl -L https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.tar.gz | tar xz
 cd marketing-agent-main
 claude      <i># Codex라면 codex</i></pre>
-        <p>처음 열면 이 폴더를 믿을지 물어요. <b>Yes</b>를 골라요. 잘 열렸는지는 이렇게 확인해요.</p>
+        <p>폴더를 믿을지 물으면 <b>Yes</b>. 그다음 확인:</p>
         <p class="ask"><span>AI에게</span>“어떤 스킬이 보여?”</p>
-        <p class="small">마케팅 스킬 8개(brand-review, campaign-plan 등)가 보이면 준비된 거예요.</p>
-        <p class="small">릴스 영상까지 만들려면 ffmpeg와 Python이 필요해요. 처음 영상을 만들 때 AI가 물어본 뒤 설치해 줘요.</p>
+        <p class="small">마케팅 스킬 8개가 보이면 준비 끝이에요.</p>
       </article>
       <article class="slide" aria-labelledby="solo-s2" hidden>
         <p class="slide-no">2 / 9단계</p>
-        <h3 id="solo-s2">내 서비스 알려 주기 (처음 한 번)</h3>
-        <p>앞 단계의 확인이 끝나면 <b>AI가 먼저 물어봐요.</b> 두 번에 나눠서, 선택지를 고르거나 직접 입력하면 돼요. 모르는 건 건너뛰어도 되고, 대충 적어도 돼요.</p>
+        <h3 id="solo-s2">내 서비스 설정</h3>
+        <ul class="facts">
+          <li>처음 한 번, AI가 먼저 물어봐요. 고르거나 직접 입력해요</li>
+          <li>모르는 칸은 건너뛰어도 돼요</li>
+          <li>답은 <code>context/</code>에 저장되고, 모든 작업 전에 AI가 읽어요</li>
+        </ul>
         <div class="flow">
-          <span data-n="1">서비스 이름, 무엇을 하는지 한 줄, 사이트 주소, 이번 목표</span>
-          <span data-n="2">누구에게 보여 줄지, 말투, 쓸 채널, 릴스 색과 분위기, 꼭 지킬 것</span>
+          <span data-n="1">서비스 이름 · 한 줄 소개 · 사이트 주소 · 목표</span>
+          <span data-n="2">고객 · 말투 · 채널 · 릴스 색 · 꼭 지킬 것</span>
         </div>
-        <p>답한 내용은 <code>context/</code> 폴더에 저장돼요. 다음부터는 다시 묻지 않고, 모든 작업에서 먼저 읽어요. AI가 묻지 않았다면 이렇게 말해요.</p>
         <p class="ask"><span>AI에게</span>“내 서비스 설정해줘”</p>
         <p class="ask"><span>AI에게</span>“타깃을 30대 직장인으로 바꿔줘”</p>
-        <p class="small">나중에 바꾸고 싶은 칸만 이렇게 말하면 그 부분만 고쳐요.</p>
+        <p class="small">위: AI가 묻지 않았을 때 · 아래: 한 칸만 바꿀 때</p>
       </article>
       <article class="slide" aria-labelledby="solo-s3" hidden>
         <p class="slide-no">3 / 9단계</p>
-        <h3 id="solo-s3">그냥 일을 시켜요</h3>
-        <p class="ask"><span>AI에게</span>“혼자 써볼래. 겨울 할인 릴스 만들어줘”</p>
-        <p>AI 한 명이 팀원 역할을 차례로 맡아요. 지금 어떤 역할인지 한 줄씩 알려 줘요.</p>
+        <h3 id="solo-s3">일 시키기</h3>
+        <p class="ask"><span>AI에게</span>“겨울 할인 블로그 글 써줘”</p>
+        <ul class="facts">
+          <li>AI 하나가 역할을 차례로 바꿔요</li>
+          <li>채널 여러 개를 부탁하면 하나씩 차례로 해요</li>
+        </ul>
         <div class="flow">
-          <span data-n="1">팀장 역할: 무엇을 만들지 계획해요</span>
-          <span data-n="2">릴스 담당 역할: 대본과 장면을 만들어요</span>
-          <span data-n="3">다시 팀장 역할: 규칙에 맞는지 검수하고 보여 줘요</span>
+          <span data-n="1">팀장: 계획</span>
+          <span data-n="2">담당: 만들기</span>
+          <span data-n="3">팀장: 규칙 검수 → 보여 주기</span>
         </div>
-        <p class="small">여러 채널을 한 번에 부탁하면 순서를 정해 하나씩 끝내요. 동시에 돌리고 싶다면 팀으로 쓰기가 맞아요.</p>
       </article>
       <article class="slide" aria-labelledby="solo-s4" hidden>
         <p class="slide-no">4 / 9단계</p>
-        <h3 id="solo-s4">보고 고쳐 달라고 해요</h3>
-        <p class="ask"><span>AI에게</span>“두 번째 장면 문구를 더 짧게 바꿔줘”</p>
-        <p>결과물은 팀으로 쓸 때와 똑같이 <code>content/&lt;채널&gt;/&lt;날짜-주제&gt;/</code> 폴더에 쌓여요. 릴스는 장면 미리보기 한 장을 먼저 보여 주고, 괜찮다고 하면 영상을 만들어요.</p>
-        <p>게시는 직접 해요. AI는 올릴 준비까지만 해요.</p>
+        <h3 id="solo-s4">확인하고 고치기</h3>
+        <p class="ask"><span>AI에게</span>“두 번째 문단을 더 짧게 바꿔줘”</p>
+        <ul class="facts">
+          <li>결과물 위치: <code>content/&lt;채널&gt;/&lt;날짜-주제&gt;/</code></li>
+          <li>게시는 사람이 해요. AI는 올릴 준비까지만 해요</li>
+        </ul>
       </article>
       <article class="slide" aria-labelledby="solo-s5" hidden>
         <p class="slide-no">5 / 9단계</p>
         <h3 id="solo-s5">릴스 만들기</h3>
         <p class="ask"><span>AI에게</span>“겨울 할인 릴스 만들어줘”</p>
-        <p>AI가 장면 구성안을 짜고, 장면마다 영상·음악 후보를 2~3개씩 보여 줘요. <b>고르는 건 사람이에요.</b> 음악은 AI가 들을 수 없어서 직접 들어 보고 골라요. 장면 미리보기를 확인하면 영상과 게시글을 만들어요.</p>
+        <div class="flow">
+          <span data-n="1">AI: 장면 구성안, 장면마다 재료 후보 2~3개</span>
+          <span data-n="2">사람: 영상·음악 고르기 (음악은 직접 들어 보기)</span>
+          <span data-n="3">AI: 미리보기 한 장 → 확인하면 영상·캡션</span>
+        </div>
         <table class="roles">
-          <caption>재료는 지금 여기서 가져와요</caption>
+          <caption>재료 받는 곳 (모두 상업적 무료)</caption>
           <thead><tr><th scope="col">재료</th><th scope="col">받는 곳</th></tr></thead>
           <tbody>
-            <tr><td>영상</td><td><a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels 무료 영상</a></td></tr>
-            <tr><td>배경음</td><td><a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit 무료 음악</a></td></tr>
-            <tr><td>효과음</td><td><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener">Mixkit 무료 효과음</a></td></tr>
-            <tr><td>내 서비스 화면</td><td>내 사이트를 휴대폰 화면으로 캡처</td></tr>
-            <tr><td>목소리 (선택)</td><td>AI가 쓴 대본을 휴대폰으로 녹음</td></tr>
+            <tr><td>영상</td><td><a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels</a></td></tr>
+            <tr><td>배경음</td><td><a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit 음악</a></td></tr>
+            <tr><td>효과음</td><td><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener">Mixkit 효과음</a></td></tr>
+            <tr><td>내 서비스 화면</td><td>AI가 내 사이트를 캡처</td></tr>
+            <tr><td>목소리 (선택)</td><td>대본을 휴대폰으로 녹음</td></tr>
           </tbody>
         </table>
-        <p><b>색과 분위기는 정해진 게 없어요.</b> 처음에 AI가 브랜드 색이나 원하는 분위기(믿음직한, 따뜻한, 차분한…)를 묻고, 견본 화면을 보여 준 뒤 고르게 해요.</p>
-        <p class="ask"><span>AI에게</span>“좀 더 따뜻한 느낌으로 바꿔줘”</p>
-        <p>모두 상업적으로 써도 되는 무료 재료예요. 다른 곳을 쓰고 싶다면 이렇게 말해요.</p>
-        <p class="ask"><span>AI에게</span>“릴스 음악은 앞으로 (사이트 주소)에서 찾아줘”</p>
-        <p class="ask"><span>AI에게</span>“이 릴스 분위기 참고해서 만들어줘: (주소)”</p>
-        <p class="small">AI가 그 사이트의 라이선스를 확인하고, 괜찮으면 다음부터 그곳에서 찾아요. 다른 사람의 릴스나 유튜브 영상은 분위기만 참고하고 재료로 쓰지 않아요.</p>
+        <ul class="facts">
+          <li>색: 기본색 없음. AI가 브랜드 색이나 분위기를 묻고 견본을 보여 줘요</li>
+          <li>다른 사이트 재료: AI가 라이선스를 확인한 뒤 써요</li>
+          <li>영상 합성에 ffmpeg·Python이 필요해요. 없으면 AI가 물어보고 설치해요</li>
+        </ul>
+        <p class="ask"><span>AI에게</span>“릴스 색 정해줘”</p>
+        <p class="ask"><span>AI에게</span>“릴스 음악은 (사이트 주소)에서 찾아줘”</p>
       </article>
       <article class="slide" aria-labelledby="solo-s6" hidden>
         <p class="slide-no">6 / 9단계</p>
-        <h3 id="solo-s6">인스타에 올리기</h3>
+        <h3 id="solo-s6">인스타 올리기</h3>
         <p class="ask"><span>AI에게</span>“인스타 게시 준비해줘”</p>
-        <p>AI는 영상을 인스타 서버에 올려 두고 <b>멈춰요.</b> 사람이 영상과 캡션을 끝까지 본 뒤 직접 게시해요. 가끔 올린다면 <code>reel.mp4</code>를 휴대폰으로 옮겨 인스타 앱에서 올려도 돼요.</p>
+        <ul class="facts">
+          <li>AI는 영상을 인스타에 올려 두고 멈춰요</li>
+          <li>사람이 영상·캡션을 확인하고 직접 게시해요</li>
+          <li>가끔 올리면 <code>reel.mp4</code>를 휴대폰 인스타 앱으로 올려도 돼요</li>
+        </ul>
         <table class="roles">
           <caption>처음 한 번: 인스타 API 연결</caption>
-          <thead><tr><th scope="col">사람이 할 일</th><th scope="col">AI가 할 일</th></tr></thead>
+          <thead><tr><th scope="col">사람</th><th scope="col">AI</th></tr></thead>
           <tbody>
-            <tr><td>인스타를 프로페셔널 계정으로 바꾸고 페이스북 페이지와 연결</td><td>어디를 누르는지 안내</td></tr>
-            <tr><td>Meta 개발자 사이트에서 앱을 만들고 토큰 받기</td><td>고를 권한 이름을 하나씩 알려 줌</td></tr>
-            <tr><td>토큰을 <code>.env</code> 파일에 붙여 넣기 (대화창에는 붙여 넣지 않기)</td><td>토큰으로 내 계정 번호를 찾아 줌</td></tr>
+            <tr><td>프로페셔널 계정 전환, 페이스북 페이지 연결</td><td>누를 곳 안내</td></tr>
+            <tr><td>Meta 개발자 사이트에서 토큰 받기</td><td>고를 권한 안내</td></tr>
+            <tr><td>토큰을 <code>.env</code>에 붙여 넣기 (대화창 X)</td><td>계정 번호 찾기</td></tr>
           </tbody>
         </table>
         <table class="roles">
           <caption>올릴 때마다</caption>
-          <thead><tr><th scope="col">사람이 할 일</th><th scope="col">AI가 할 일</th></tr></thead>
+          <thead><tr><th scope="col">사람</th><th scope="col">AI</th></tr></thead>
           <tbody>
-            <tr><td>영상과 캡션 끝까지 확인</td><td>중복 확인, 영상 올려 두기</td></tr>
-            <tr><td>터미널에 명령 한 줄 넣고 <code>게시</code> 입력</td><td>넣을 명령 알려 주기, 게시 기록 남기기</td></tr>
+            <tr><td>영상·캡션 확인</td><td>중복 확인, 영상 올려 두기</td></tr>
+            <tr><td>아래 명령 실행 → <code>게시</code> 입력</td><td>게시 기록 남기기</td></tr>
           </tbody>
         </table>
 <pre class="install">python3 tools/ig_publish_reel.py --state ig-state.json --publish</pre>
-        <div class="caution"><p><b>자동 게시도 할 수는 있지만 권하지 않아요.</b> <code>.env</code>에 <code>IG_ALLOW_AGENT_PUBLISH=yes</code>를 사람이 직접 적으면 AI가 게시까지 해요. 하지만 올라간 게시물은 바로 팔로워에게 보이고, AI는 숫자 오타나 어색한 자막을 놓칠 수 있어요. 꼭 사람이 확인하고 올리세요.</p></div>
-        <p class="small">토큰 받는 순서는 <code>GUIDE.md</code>의 “인스타그램에 올리기”에 단계별로 있어요. 토큰은 약 60일마다 새로 받아요.</p>
+        <div class="caution"><p><b>자동 게시는 권하지 않아요.</b> <code>.env</code>에 <code>IG_ALLOW_AGENT_PUBLISH=yes</code>를 적으면 AI가 게시까지 해요. 올리기 전에 꼭 사람이 확인하세요.</p></div>
+        <p class="small">토큰 받는 순서: <code>GUIDE.md</code> “인스타그램에 올리기”. 토큰은 약 60일마다 새로 받아요.</p>
       </article>
       <article class="slide" aria-labelledby="solo-s7" hidden>
         <p class="slide-no">7 / 9단계</p>
-        <h3 id="solo-s7">마음에 안 든 건 규칙으로 남겨요</h3>
+        <h3 id="solo-s7">규칙 남기기</h3>
         <p class="ask"><span>AI에게</span>“이 규칙 추가해줘: 할인 문구는 내가 확인한 뒤에만 써”</p>
-        <p>규칙은 <code>context/rules.md</code>에 번호와 이유를 붙여 쌓여요. 다음 작업부터는 AI가 먼저 읽고 지켜요. 혼자 쓰든 팀으로 쓰든 같은 파일이에요.</p>
+        <ul class="facts">
+          <li>저장: <code>context/rules.md</code></li>
+          <li>다음 작업부터 AI가 먼저 읽고 지켜요</li>
+        </ul>
       </article>
       <article class="slide" aria-labelledby="solo-s8" hidden>
         <p class="slide-no">8 / 9단계</p>
-        <h3 id="solo-s8">대화가 길어지면 새 대화로</h3>
+        <h3 id="solo-s8">새 대화로 잇기</h3>
         <p class="ask"><span>AI에게</span>“인계서 보고 이어서 해줘”</p>
-        <p>한 대화가 길어질수록 AI가 매번 다시 읽는 양이 늘어서 토큰을 많이 써요. 그래서 작업 하나가 끝났는데 남은 일이 있으면, AI가 인계서(<code>handover.md</code>)를 쓰고 새 대화를 열자고 알려 줘요.</p>
-        <p>새 대화를 열고 위의 말을 하면, AI가 진행 중인 일과 다음 할 일만 읽고 이어서 해요.</p>
-        <p class="small">팀으로 쓸 때는 이 교대가 70%에서 자동이에요. 혼자 쓸 때는 AI의 안내를 보고 직접 새 대화를 열어요.</p>
+        <ul class="facts">
+          <li>대화가 길수록 토큰을 많이 써요</li>
+          <li>작업 하나가 끝나면 AI가 인계서(<code>handover.md</code>)를 쓰고 새 대화를 권해요</li>
+          <li>새 대화에서 위처럼 말하면 남은 일만 읽고 이어가요</li>
+        </ul>
       </article>
       <article class="slide" aria-labelledby="solo-s9" hidden>
         <p class="slide-no">9 / 9단계</p>
-        <h3 id="solo-s9">익숙해지면 팀으로</h3>
+        <h3 id="solo-s9">팀으로 바꾸기</h3>
         <p class="ask"><span>AI에게</span>“GUIDE.md 보고 처음 설정해줘”</p>
-        <p>블로그, 릴스, 쇼츠를 동시에 돌리고 싶어지면 팀으로 바꿔요. 결과물, 규칙, 폴더는 그대로 이어져요.</p>
+        <ul class="facts">
+          <li>여러 채널을 동시에 돌리고 싶을 때</li>
+          <li>결과물·규칙·설정은 그대로 이어져요</li>
+        </ul>
         <p><button type="button" class="linkish" data-goto="team">팀으로 쓰기 순서 보기</button></p>
-
       </article>
     </div>
     <div class="deck-nav">
@@ -1052,42 +1082,45 @@ claude      <i># Codex라면 codex</i></pre>
   <div class="deck" id="deck-team" role="tabpanel" aria-labelledby="tab-team" aria-roledescription="carousel" aria-label="팀으로 쓰기" tabindex="0" hidden>
     <nav class="deck-rail" aria-label="팀으로 쓰기 단계 목록">
       <ol>
-        <li><button type="button" data-to="0" aria-current="step">준비물 확인</button></li>
-        <li><button type="button" data-to="1">OpenRig 설치 (처음 한 번)</button></li>
+        <li><button type="button" data-to="0" aria-current="step">준비물</button></li>
+        <li><button type="button" data-to="1">OpenRig 설치</button></li>
         <li><button type="button" data-to="2">OpenRig 켜기</button></li>
-        <li><button type="button" data-to="3">내 서비스 알려 주기</button></li>
+        <li><button type="button" data-to="3">내 서비스 설정</button></li>
         <li><button type="button" data-to="4">팀 띄우기</button></li>
-        <li><button type="button" data-to="5">herdr로 팀원 화면 보기</button></li>
+        <li><button type="button" data-to="5">팀원 화면 보기</button></li>
         <li><button type="button" data-to="6">일 시키기</button></li>
         <li><button type="button" data-to="7">릴스 만들기</button></li>
-        <li><button type="button" data-to="8">인스타에 올리기</button></li>
-        <li><button type="button" data-to="9">기억 관리 켜기 (팀원마다 한 번)</button></li>
-        <li><button type="button" data-to="10">팀원 추가하기</button></li>
-        <li><button type="button" data-to="11">사용량 한도가 찼을 때: 다른 AI로 옮기기</button></li>
+        <li><button type="button" data-to="8">인스타 올리기</button></li>
+        <li><button type="button" data-to="9">기억 관리 켜기</button></li>
+        <li><button type="button" data-to="10">팀원 추가</button></li>
+        <li><button type="button" data-to="11">다른 AI로 옮기기</button></li>
         <li><button type="button" data-to="12">그 밖의 AI 붙이기</button></li>
         <li><button type="button" data-to="13">스킬 더 받기</button></li>
-        <li><button type="button" data-to="14">팀 끄고 다시 켜기</button></li>
-        <li><button type="button" data-to="15">PC를 다시 켰을 때</button></li>
+        <li><button type="button" data-to="14">팀 끄고 켜기</button></li>
+        <li><button type="button" data-to="15">PC 재시작 후</button></li>
       </ol>
     </nav>
     <div class="deck-view">
       <article class="slide" aria-labelledby="team-s1">
         <p class="slide-no">1 / 16단계</p>
-        <h3 id="team-s1">준비물 확인</h3>
+        <h3 id="team-s1">준비물</h3>
         <p class="ask"><span>AI에게</span>“GUIDE.md 보고 처음 설정해줘”</p>
-        <p>Node.js 22 또는 24, tmux, 로그인된 AI 도구(Claude Code 또는 Codex) 하나가 필요해요. 없는 건 AI가 물어본 뒤 설치해요. Windows만 아래 WSL2 설치를 사람이 직접 해요.</p>
+        <ul class="facts">
+          <li>필요한 것: Node.js 22 또는 24, tmux, Claude Code 또는 Codex</li>
+          <li>없는 건 AI가 물어보고 설치해요</li>
+          <li>Windows는 WSL2를 먼저 직접 설치해요 (아래)</li>
+        </ul>
 <pre class="install">node --version
 tmux -V</pre>
         <div class="win">
-          <p><b>Windows를 쓴다면 WSL2부터 설치해요.</b> WSL2는 Windows 안에서 Linux를 돌려 주는 Microsoft의 무료 기능이에요. OpenRig는 Linux에서 돌아가서 이 기능이 필요해요.</p>
+          <p><b>Windows: WSL2 설치</b></p>
           <ol>
-            <li>시작 메뉴에서 PowerShell을 찾아 마우스 오른쪽 버튼 → <b>관리자 권한으로 실행</b>을 눌러요.</li>
-            <li>아래 명령을 입력하고, 끝나면 PC를 다시 시작해요.</li>
+            <li>PowerShell을 <b>관리자 권한으로 실행</b> → 아래 명령 → PC 재시작</li>
           </ol>
 <pre class="install">wsl --install</pre>
-          <ol start="3">
-            <li>다시 켜면 <b>Ubuntu</b> 창이 열려요. 사용자 이름과 비밀번호를 정해요. (비밀번호는 입력해도 화면에 안 보이는 게 정상이에요.)</li>
-            <li>이제부터 이 페이지의 모든 명령은 <b>Ubuntu 창</b>에서 입력해요. Node.js, tmux, AI 도구도 Ubuntu 창 안에 설치해요.</li>
+          <ol start="2">
+            <li><b>Ubuntu</b> 창에서 사용자 이름·비밀번호 정하기 (비밀번호는 화면에 안 보여요)</li>
+            <li>이후 모든 명령은 Ubuntu 창에서 입력</li>
           </ol>
 <pre class="install">sudo apt update && sudo apt install -y tmux
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
@@ -1097,12 +1130,16 @@ nvm install 22</pre>
       </article>
       <article class="slide" aria-labelledby="team-s2" hidden>
         <p class="slide-no">2 / 16단계</p>
-        <h3 id="team-s2">OpenRig 설치 (처음 한 번)</h3>
+        <h3 id="team-s2">OpenRig 설치</h3>
         <p class="ask"><span>AI에게</span>“GUIDE.md 보고 OpenRig 설치해줘”</p>
-        <p>설치하면 팀원 화면을 보여 주는 herdr도 같이 깔려요. <code>claude</code> 자리에 쓰는 AI를 적어요(<code>codex</code> 또는 <code>both</code>).</p>
+        <ul class="facts">
+          <li>처음 한 번만 해요</li>
+          <li>팀원 화면 도구 herdr도 같이 설치돼요</li>
+          <li><code>--providers</code>: <code>claude</code>, <code>codex</code>, <code>both</code> 중 하나</li>
+        </ul>
 <pre class="install">npm install -g @openrig/cli
 rig setup --providers claude</pre>
-        <p class="small">직접 치기 어렵다면 AI 도구에 OpenRig 스킬을 넣고 <code>/rigs</code>(Codex는 <code>$rigs</code>)라고 말하면 설치를 대신해 줘요.</p>
+        <p class="small">AI가 대신 설치하게 하려면 rigs 스킬을 넣고 <code>/rigs</code>(Codex는 <code>$rigs</code>)라고 말해요.</p>
 <pre class="install"><i># Claude Code</i>
 npx skills add https://github.com/mvschwarz/openrig/tree/v0.7.10/skills/rigs --skill rigs --agent claude-code
 <i># Codex</i>
@@ -1112,100 +1149,125 @@ npx skills add https://github.com/mvschwarz/openrig/tree/v0.7.10/skills/rigs --s
         <p class="slide-no">3 / 16단계</p>
         <h3 id="team-s3">OpenRig 켜기</h3>
         <p class="ask"><span>AI에게</span>“OpenRig 켜줘”</p>
-        <p>PC를 켤 때마다 한 번 실행해요. 지난번에 켜 둔 팀도 다시 살아나요.</p>
+        <ul class="facts">
+          <li>PC를 켤 때마다 한 번</li>
+        </ul>
 <pre class="install">rig start</pre>
       </article>
       <article class="slide" aria-labelledby="team-s4" hidden>
         <p class="slide-no">4 / 16단계</p>
-        <h3 id="team-s4">내 서비스 알려 주기 (처음 한 번)</h3>
-        <p>앞 단계의 확인이 끝나면 <b>AI가 먼저 물어봐요.</b> 두 번에 나눠서, 선택지를 고르거나 직접 입력하면 돼요. 모르는 건 건너뛰어도 되고, 대충 적어도 돼요.</p>
+        <h3 id="team-s4">내 서비스 설정</h3>
+        <ul class="facts">
+          <li>처음 한 번, AI가 먼저 물어봐요. 고르거나 직접 입력해요</li>
+          <li>모르는 칸은 건너뛰어도 돼요</li>
+          <li>답은 <code>context/</code>에 저장되고, 모든 팀원이 작업 전에 읽어요</li>
+        </ul>
         <div class="flow">
-          <span data-n="1">서비스 이름, 무엇을 하는지 한 줄, 사이트 주소, 이번 목표</span>
-          <span data-n="2">누구에게 보여 줄지, 말투, 쓸 채널, 릴스 색과 분위기, 꼭 지킬 것</span>
+          <span data-n="1">서비스 이름 · 한 줄 소개 · 사이트 주소 · 목표</span>
+          <span data-n="2">고객 · 말투 · 채널 · 릴스 색 · 꼭 지킬 것</span>
         </div>
-        <p>답한 내용은 <code>context/</code> 폴더에 저장돼요. 다음부터는 다시 묻지 않고, 모든 작업에서 먼저 읽어요. AI가 묻지 않았다면 이렇게 말해요.</p>
         <p class="ask"><span>AI에게</span>“내 서비스 설정해줘”</p>
         <p class="ask"><span>AI에게</span>“타깃을 30대 직장인으로 바꿔줘”</p>
-        <p class="small">나중에 바꾸고 싶은 칸만 이렇게 말하면 그 부분만 고쳐요.</p>
+        <p class="small">위: AI가 묻지 않았을 때 · 아래: 한 칸만 바꿀 때</p>
       </article>
       <article class="slide" aria-labelledby="team-s5" hidden>
         <p class="slide-no">5 / 16단계</p>
         <h3 id="team-s5">팀 띄우기</h3>
         <p class="ask"><span>AI에게</span>“GUIDE.md 보고 팀 띄워줘”</p>
-        <p>템플릿 폴더로 이동해서 팀 설정 파일로 팀을 띄워요. 팀장, 블로그, 릴스, 쇼츠 담당 네 명이 함께 시작해요.</p>
-<pre class="install">cd marketing-agent-main   <i># 내려받은 템플릿 폴더</i>
+        <ul class="facts">
+          <li>팀원 4명: 팀장 · 블로그 · 릴스 · 쇼츠</li>
+        </ul>
+<pre class="install">cd marketing-agent-main   <i># 내려받은 폴더</i>
 rig up rigs/marketing/rig.yaml
 rig ps --nodes --rig marketing   <i># 팀원 상태 보기</i></pre>
       </article>
       <article class="slide" aria-labelledby="team-s6" hidden>
         <p class="slide-no">6 / 16단계</p>
-        <h3 id="team-s6">herdr로 팀원 화면 보기</h3>
+        <h3 id="team-s6">팀원 화면 보기</h3>
         <p class="ask"><span>AI에게</span>“팀원 화면 열어줘”</p>
-        <p>팀원들이 일하는 창이 한 화면에 타일로 열려요. 창을 닫아도 팀은 계속 일해요.</p>
+        <ul class="facts">
+          <li>herdr가 팀원 창을 한 화면에 보여 줘요</li>
+          <li>창을 닫아도 팀은 계속 일해요</li>
+        </ul>
 <pre class="install">rig terminal open marketing --window
-rig tui   <i># 창이 안 열릴 때: 상태판만 보기</i></pre>
+rig tui   <i># 창이 안 열릴 때: 상태판만</i></pre>
       </article>
       <article class="slide" aria-labelledby="team-s7" hidden>
         <p class="slide-no">7 / 16단계</p>
         <h3 id="team-s7">일 시키기</h3>
-        <p class="ask"><span>AI에게</span>“팀장에게 겨울 할인 릴스 하나 만들어 달라고 전해줘”</p>
-        <p>herdr 화면에서 팀장(lead) 창에 바로 말하거나, 명령으로 보내요. 팀장이 담당에게 나눠 줘요.</p>
+        <p class="ask"><span>AI에게</span>“팀장에게 겨울 할인 릴스 만들어 달라고 전해줘”</p>
+        <ul class="facts">
+          <li>herdr의 팀장(lead) 창에 직접 말해도 돼요</li>
+          <li>팀장이 담당에게 나눠 줘요</li>
+        </ul>
 <pre class="install">rig send mkt-lead@marketing "겨울 할인 릴스 하나 만들어줘"</pre>
       </article>
       <article class="slide" aria-labelledby="team-s8" hidden>
         <p class="slide-no">8 / 16단계</p>
         <h3 id="team-s8">릴스 만들기</h3>
         <p class="ask"><span>AI에게</span>“겨울 할인 릴스 만들어줘”</p>
-        <p>AI가 장면 구성안을 짜고, 장면마다 영상·음악 후보를 2~3개씩 보여 줘요. <b>고르는 건 사람이에요.</b> 음악은 AI가 들을 수 없어서 직접 들어 보고 골라요. 장면 미리보기를 확인하면 영상과 게시글을 만들어요.</p>
+        <div class="flow">
+          <span data-n="1">AI: 장면 구성안, 장면마다 재료 후보 2~3개</span>
+          <span data-n="2">사람: 영상·음악 고르기 (음악은 직접 들어 보기)</span>
+          <span data-n="3">AI: 미리보기 한 장 → 확인하면 영상·캡션</span>
+        </div>
         <table class="roles">
-          <caption>재료는 지금 여기서 가져와요</caption>
+          <caption>재료 받는 곳 (모두 상업적 무료)</caption>
           <thead><tr><th scope="col">재료</th><th scope="col">받는 곳</th></tr></thead>
           <tbody>
-            <tr><td>영상</td><td><a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels 무료 영상</a></td></tr>
-            <tr><td>배경음</td><td><a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit 무료 음악</a></td></tr>
-            <tr><td>효과음</td><td><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener">Mixkit 무료 효과음</a></td></tr>
-            <tr><td>내 서비스 화면</td><td>내 사이트를 휴대폰 화면으로 캡처</td></tr>
-            <tr><td>목소리 (선택)</td><td>AI가 쓴 대본을 휴대폰으로 녹음</td></tr>
+            <tr><td>영상</td><td><a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels</a></td></tr>
+            <tr><td>배경음</td><td><a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit 음악</a></td></tr>
+            <tr><td>효과음</td><td><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener">Mixkit 효과음</a></td></tr>
+            <tr><td>내 서비스 화면</td><td>AI가 내 사이트를 캡처</td></tr>
+            <tr><td>목소리 (선택)</td><td>대본을 휴대폰으로 녹음</td></tr>
           </tbody>
         </table>
-        <p><b>색과 분위기는 정해진 게 없어요.</b> 처음에 AI가 브랜드 색이나 원하는 분위기(믿음직한, 따뜻한, 차분한…)를 묻고, 견본 화면을 보여 준 뒤 고르게 해요.</p>
-        <p class="ask"><span>AI에게</span>“좀 더 따뜻한 느낌으로 바꿔줘”</p>
-        <p>모두 상업적으로 써도 되는 무료 재료예요. 다른 곳을 쓰고 싶다면 이렇게 말해요.</p>
-        <p class="ask"><span>AI에게</span>“릴스 음악은 앞으로 (사이트 주소)에서 찾아줘”</p>
-        <p class="ask"><span>AI에게</span>“이 릴스 분위기 참고해서 만들어줘: (주소)”</p>
-        <p class="small">AI가 그 사이트의 라이선스를 확인하고, 괜찮으면 다음부터 그곳에서 찾아요. 다른 사람의 릴스나 유튜브 영상은 분위기만 참고하고 재료로 쓰지 않아요.</p>
+        <ul class="facts">
+          <li>색: 기본색 없음. AI가 브랜드 색이나 분위기를 묻고 견본을 보여 줘요</li>
+          <li>다른 사이트 재료: AI가 라이선스를 확인한 뒤 써요</li>
+          <li>영상 합성에 ffmpeg·Python이 필요해요. 없으면 AI가 물어보고 설치해요</li>
+        </ul>
+        <p class="ask"><span>AI에게</span>“릴스 색 정해줘”</p>
+        <p class="ask"><span>AI에게</span>“릴스 음악은 (사이트 주소)에서 찾아줘”</p>
       </article>
       <article class="slide" aria-labelledby="team-s9" hidden>
         <p class="slide-no">9 / 16단계</p>
-        <h3 id="team-s9">인스타에 올리기</h3>
+        <h3 id="team-s9">인스타 올리기</h3>
         <p class="ask"><span>AI에게</span>“인스타 게시 준비해줘”</p>
-        <p>AI는 영상을 인스타 서버에 올려 두고 <b>멈춰요.</b> 사람이 영상과 캡션을 끝까지 본 뒤 직접 게시해요. 가끔 올린다면 <code>reel.mp4</code>를 휴대폰으로 옮겨 인스타 앱에서 올려도 돼요.</p>
+        <ul class="facts">
+          <li>AI는 영상을 인스타에 올려 두고 멈춰요</li>
+          <li>사람이 영상·캡션을 확인하고 직접 게시해요</li>
+          <li>가끔 올리면 <code>reel.mp4</code>를 휴대폰 인스타 앱으로 올려도 돼요</li>
+        </ul>
         <table class="roles">
           <caption>처음 한 번: 인스타 API 연결</caption>
-          <thead><tr><th scope="col">사람이 할 일</th><th scope="col">AI가 할 일</th></tr></thead>
+          <thead><tr><th scope="col">사람</th><th scope="col">AI</th></tr></thead>
           <tbody>
-            <tr><td>인스타를 프로페셔널 계정으로 바꾸고 페이스북 페이지와 연결</td><td>어디를 누르는지 안내</td></tr>
-            <tr><td>Meta 개발자 사이트에서 앱을 만들고 토큰 받기</td><td>고를 권한 이름을 하나씩 알려 줌</td></tr>
-            <tr><td>토큰을 <code>.env</code> 파일에 붙여 넣기 (대화창에는 붙여 넣지 않기)</td><td>토큰으로 내 계정 번호를 찾아 줌</td></tr>
+            <tr><td>프로페셔널 계정 전환, 페이스북 페이지 연결</td><td>누를 곳 안내</td></tr>
+            <tr><td>Meta 개발자 사이트에서 토큰 받기</td><td>고를 권한 안내</td></tr>
+            <tr><td>토큰을 <code>.env</code>에 붙여 넣기 (대화창 X)</td><td>계정 번호 찾기</td></tr>
           </tbody>
         </table>
         <table class="roles">
           <caption>올릴 때마다</caption>
-          <thead><tr><th scope="col">사람이 할 일</th><th scope="col">AI가 할 일</th></tr></thead>
+          <thead><tr><th scope="col">사람</th><th scope="col">AI</th></tr></thead>
           <tbody>
-            <tr><td>영상과 캡션 끝까지 확인</td><td>중복 확인, 영상 올려 두기</td></tr>
-            <tr><td>터미널에 명령 한 줄 넣고 <code>게시</code> 입력</td><td>넣을 명령 알려 주기, 게시 기록 남기기</td></tr>
+            <tr><td>영상·캡션 확인</td><td>중복 확인, 영상 올려 두기</td></tr>
+            <tr><td>아래 명령 실행 → <code>게시</code> 입력</td><td>게시 기록 남기기</td></tr>
           </tbody>
         </table>
 <pre class="install">python3 tools/ig_publish_reel.py --state ig-state.json --publish</pre>
-        <div class="caution"><p><b>자동 게시도 할 수는 있지만 권하지 않아요.</b> <code>.env</code>에 <code>IG_ALLOW_AGENT_PUBLISH=yes</code>를 사람이 직접 적으면 AI가 게시까지 해요. 하지만 올라간 게시물은 바로 팔로워에게 보이고, AI는 숫자 오타나 어색한 자막을 놓칠 수 있어요. 꼭 사람이 확인하고 올리세요.</p></div>
-        <p class="small">토큰 받는 순서는 <code>GUIDE.md</code>의 “인스타그램에 올리기”에 단계별로 있어요. 토큰은 약 60일마다 새로 받아요.</p>
+        <div class="caution"><p><b>자동 게시는 권하지 않아요.</b> <code>.env</code>에 <code>IG_ALLOW_AGENT_PUBLISH=yes</code>를 적으면 AI가 게시까지 해요. 올리기 전에 꼭 사람이 확인하세요.</p></div>
+        <p class="small">토큰 받는 순서: <code>GUIDE.md</code> “인스타그램에 올리기”. 토큰은 약 60일마다 새로 받아요.</p>
       </article>
       <article class="slide" aria-labelledby="team-s10" hidden>
         <p class="slide-no">10 / 16단계</p>
-        <h3 id="team-s10">기억 관리 켜기 (팀원마다 한 번)</h3>
+        <h3 id="team-s10">기억 관리 켜기</h3>
         <p class="ask"><span>AI에게</span>“팀원들 기억 관리 켜줘”</p>
-        <p>5분마다 기억 사용량을 보다가 70%를 넘으면 팀원에게 인계서를 쓰라고 알려요. 팀원 이름만 바꿔서 네 번 실행해요. <b>한 번 켜 두면 70% 교대는 자동이에요.</b> 같은 AI로 새로 시작하고, 사람이 할 일은 없어요.</p>
+        <ul class="facts">
+          <li>기억이 70% 차면 팀원이 인계서를 쓰고 새로 시작해요 (자동)</li>
+          <li>팀원마다 한 번. 이름만 바꿔 4번 실행해요</li>
+        </ul>
 <pre class="install">rig watchdog register --policy context-usage-threshold \
   --target-session mkt-blogger@marketing \
   --threshold-percent 70 --interval-seconds 300 \
@@ -1213,18 +1275,24 @@ rig tui   <i># 창이 안 열릴 때: 상태판만 보기</i></pre>
       </article>
       <article class="slide" aria-labelledby="team-s11" hidden>
         <p class="slide-no">11 / 16단계</p>
-        <h3 id="team-s11">팀원 추가하기</h3>
+        <h3 id="team-s11">팀원 추가</h3>
         <p class="ask"><span>AI에게</span>“편집 담당 팀원 한 명 추가해줘”</p>
-        <p>돌아가는 팀에 바로 자리를 늘려요. <code>--runtime</code>에 AI를 적어요. 바로 되는 건 <code>claude-code</code>, <code>codex</code>, <code>pi</code>예요.</p>
+        <ul class="facts">
+          <li><code>--runtime</code>: <code>claude-code</code>, <code>codex</code>, <code>pi</code></li>
+          <li>다음에도 쓰려면: “추가한 팀원을 rig.yaml에 저장해줘”</li>
+        </ul>
 <pre class="install">rig grow marketing editor --runtime codex --cwd .
-rig export marketing   <i># 늘린 팀 구성을 YAML로 보기</i></pre>
-        <p class="small">다음에도 같은 팀으로 띄우려면 AI에게 "추가한 팀원을 rigs/marketing/rig.yaml에 저장해줘"라고 해요.</p>
+rig export marketing   <i># 지금 팀 구성 보기</i></pre>
       </article>
       <article class="slide" aria-labelledby="team-s12" hidden>
         <p class="slide-no">12 / 16단계</p>
-        <h3 id="team-s12">사용량 한도가 찼을 때: 다른 AI로 옮기기</h3>
+        <h3 id="team-s12">다른 AI로 옮기기</h3>
         <p class="ask"><span>AI에게</span>“블로그 담당을 Codex로 옮겨줘”</p>
-        <p>Claude나 Codex의 사용량 한도가 다 찼을 때 그 팀원만 다른 AI로 옮겨요. Claude Code와 Codex 사이에서 돼요. <b>자동 교대와는 달라요.</b> 필요할 때만 직접 해요.</p>
+        <ul class="facts">
+          <li>사용량 한도가 찼을 때, 그 팀원만 옮겨요</li>
+          <li>Claude Code ↔ Codex</li>
+          <li>자동이 아니에요. 필요할 때만 해요</li>
+        </ul>
 <pre class="install">rig seat set-runtime mkt-blogger@marketing --runtime codex --reason "사용량 한도" --dry-run
 rig seat set-runtime mkt-blogger@marketing --runtime codex --reason "사용량 한도"</pre>
       </article>
@@ -1232,42 +1300,56 @@ rig seat set-runtime mkt-blogger@marketing --runtime codex --reason "사용량 �
         <p class="slide-no">13 / 16단계</p>
         <h3 id="team-s13">그 밖의 AI 붙이기</h3>
         <p class="ask"><span>AI에게</span>“Cursor를 팀원으로 붙이고 싶어”</p>
-        <p><b>팀원으로:</b> Cursor 같은 AI는 설정 파일 하나를 <code>~/.openrig/community-harnesses/&lt;이름&gt;.yaml</code>에 만들어 등록한 뒤 그 이름으로 추가해요. 지침 자동 배치와 권한 승인 중계는 되지 않아요.</p>
-<pre class="install">rig community-harness list   <i># 등록된 AI 보기</i>
-rig grow marketing helper --runtime &lt;등록한-이름&gt; --cwd .</pre>
-        <p><b>도구로:</b> 필요할 때만 불러 쓰려면 지금 쓰는 AI 도구에 MCP로 연결해요. 연결할 주소나 명령은 그 AI의 안내를 따라요.</p>
-<pre class="install">claude mcp add &lt;이름&gt; &lt;명령 또는 주소&gt;   <i># Claude Code</i>
-codex mcp add &lt;이름&gt; -- &lt;명령&gt;             <i># Codex</i></pre>
-        <p class="small">다른 AI는 교차 검수, 강점 차이, 비용처럼 분명한 이유가 있을 때만 추가해요.</p>
+        <ul class="facts">
+          <li>팀원으로: <code>~/.openrig/community-harnesses/&lt;이름&gt;.yaml</code>에 등록 후 추가. 지침 자동 배치·권한 승인 중계는 안 돼요</li>
+          <li>도구로: 지금 쓰는 AI 도구에 MCP로 연결</li>
+          <li>교차 검수, 비용처럼 이유가 분명할 때만 추가해요</li>
+        </ul>
+<pre class="install"><i># 팀원으로</i>
+rig community-harness list
+rig grow marketing helper --runtime &lt;등록한-이름&gt; --cwd .
+<i># 도구로</i>
+claude mcp add &lt;이름&gt; &lt;명령 또는 주소&gt;
+codex mcp add &lt;이름&gt; -- &lt;명령&gt;</pre>
       </article>
       <article class="slide" aria-labelledby="team-s14" hidden>
         <p class="slide-no">14 / 16단계</p>
         <h3 id="team-s14">스킬 더 받기</h3>
         <p class="ask"><span>AI에게</span>“이 스킬 받아서 넣어줘: (주소)”</p>
-        <p>마케팅 스킬 8개는 이미 들어 있어요. 다른 스킬은 아래처럼 받거나, <code>SKILL.md</code>가 든 폴더를 <code>.agents/skills/</code>에 넣어요. 받기 전에 라이선스를 확인해요.</p>
+        <ul class="facts">
+          <li>마케팅 스킬 8개는 이미 들어 있어요</li>
+          <li><code>SKILL.md</code>가 든 폴더를 <code>.agents/skills/</code>에 넣어도 돼요</li>
+          <li>받기 전에 라이선스를 확인해요</li>
+        </ul>
 <pre class="install">npx skills add &lt;스킬 저장소 주소&gt; --skill &lt;스킬 이름&gt; --agent claude-code
-<i># Claude Code 플러그인으로 받을 때</i>
+<i># Claude Code 플러그인</i>
 claude plugin marketplace add &lt;저장소&gt;
 claude plugin install &lt;플러그인&gt;@&lt;마켓플레이스&gt;</pre>
       </article>
       <article class="slide" aria-labelledby="team-s15" hidden>
         <p class="slide-no">15 / 16단계</p>
-        <h3 id="team-s15">팀 끄고 다시 켜기</h3>
-        <p class="ask"><span>AI에게</span>“팀 꺼줘 / 팀 다시 켜줘”</p>
-        <p>끄기 전에 진행 중인 일이 없는지 확인해요. 다시 켜면 팀원이 하던 대화에서 이어가요.</p>
+        <h3 id="team-s15">팀 끄고 켜기</h3>
+        <p class="ask"><span>AI에게</span>“팀 꺼줘” / “팀 다시 켜줘”</p>
+        <ul class="facts">
+          <li>끄기 전에 진행 중인 일이 없는지 확인해요</li>
+          <li>다시 켜면 하던 대화에서 이어가요</li>
+        </ul>
 <pre class="install">rig down marketing
 rig up marketing --existing</pre>
       </article>
       <article class="slide" aria-labelledby="team-s16" hidden>
         <p class="slide-no">16 / 16단계</p>
-        <h3 id="team-s16">PC를 다시 켰을 때</h3>
+        <h3 id="team-s16">PC 재시작 후</h3>
         <p class="ask"><span>AI에게</span>“PC 재시작했어. 팀 되살려줘”</p>
-        <p>PC를 끄면 팀원 창(tmux)이 모두 닫혀요. 켠 뒤에 아래 순서로 되살려요. tmux는 OpenRig가 팀을 띄울 때 알아서 다시 켜요.</p>
-<pre class="install">rig start                        <i># OpenRig 켜기. 되살릴 팀을 고르라고 물어요</i>
-rig ps --nodes --rig marketing   <i># 팀원이 다 살아났는지 확인</i>
-rig up marketing --existing      <i># 안 살아났다면 직접 되살리기</i>
-rig terminal open marketing --window   <i># herdr 화면은 다시 열어야 해요</i></pre>
-        <p class="small">묻지 않고 지난번 켜 둔 팀을 모두 되살리려면 <code>rig start --last</code>를 써요.</p>
+        <ul class="facts">
+          <li>PC를 끄면 팀원 창이 모두 닫혀요</li>
+          <li>아래 순서로 되살려요. herdr 화면은 다시 열어야 해요</li>
+        </ul>
+<pre class="install">rig start                        <i># 되살릴 팀을 골라요</i>
+rig ps --nodes --rig marketing   <i># 다 살아났는지 확인</i>
+rig up marketing --existing      <i># 안 살아났다면</i>
+rig terminal open marketing --window</pre>
+        <p class="small">묻지 않고 모두 되살리기: <code>rig start --last</code></p>
       </article>
     </div>
     <div class="deck-nav">
