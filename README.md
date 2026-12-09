@@ -7,9 +7,13 @@
 
 ## 시작하기
 
-1. 이 저장소를 내려받아요.
-2. AI 도구로 이 폴더를 작업 폴더로 열어요.
-3. 둘 중 하나를 말해요.
+1. 이 저장소를 내려받아요. **git 정보 없이** 파일만 받으면 돼요.
+   - 브라우저: [ZIP 내려받기](https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip) → 압축을 풀면 `marketing-agent-main` 폴더가 생겨요. 이름은 바꿔도 돼요.
+   - 터미널: `curl -L https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.tar.gz | tar xz`
+   - `git clone`은 쓰지 않아도 돼요. 이 템플릿의 원본 저장소와 연결되지 않아서, 실수로 올라갈 일이 없어요.
+2. AI 도구로 이 폴더를 작업 폴더로 열어요. (터미널이라면 이 폴더에서 `claude` 또는 `codex`)
+3. 처음 한 번 "내 서비스 설정해줘"라고 말해요. AI가 서비스 이름, 타깃, 말투 같은 것을 물어보고 저장해요.
+4. 둘 중 하나를 말해요.
    - 바로 써 보기: "혼자 써볼래. 겨울 할인 블로그 글 써줘" (설치 없이 AI 하나가 모든 역할을 맡아요)
    - 팀으로 쓰기: "GUIDE.md 보고 처음 설정해줘" (AI 여러 명이 동시에 일해요)
 
