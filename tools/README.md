@@ -20,7 +20,10 @@
 ```
 python3 tools/make_reel.py content/reels/<날짜-주제> --preview   # 장면별 미리보기 한 장 (contact-sheet.png)
 python3 tools/make_reel.py content/reels/<날짜-주제>             # 영상 (reel.mp4)
+python3 tools/make_reel.py --sample 견본.png                       # 지금 색으로 장면 견본 한 장 (색 정할 때)
 ```
+
+색은 `context/brand.json`의 `colors`에서 읽어요. 기본색은 없어서 `primary`가 비어 있으면 멈추고 "릴스 색 정해줘"라고 안내해요. `primary` 하나만 있어도 나머지(배경 아래쪽, 강조색, 글자색, 카드색)는 배경과의 대비를 맞춰 자동으로 채우고, 정한 칸은 그대로 써요. 글자가 잘 안 보이는 조합이면 "주의"를 출력해요. 칸 설명은 `GUIDE.md` 12-2번.
 
 작업 폴더에 `reel.json`을 만들어요. 파일 경로는 작업 폴더 기준이에요.
 

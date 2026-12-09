@@ -3,8 +3,9 @@
 
     python3 tools/make_reel.py <작업 폴더>             # <작업 폴더>/reel.mp4
     python3 tools/make_reel.py <작업 폴더> --preview   # 장면별 한 장씩 모은 contact-sheet.png만
+    python3 tools/make_reel.py --sample [파일.png]      # 지금 색으로 장면 견본 한 장 (색 정할 때)
 
-색·글꼴·주소는 context/brand.json 에서 읽는다. 배경음(music), 목소리(voice), 효과음(sfx)은 넣고 싶을 때만. 장면 구성표 형식은 tools/README.md 를 본다.
+색·글꼴·주소는 context/brand.json 에서 읽는다. 색은 primary 하나만 있어도 나머지를 맞춰 채운다(정한 색은 그대로). 배경음(music), 목소리(voice), 효과음(sfx)은 넣고 싶을 때만. 장면 구성표 형식은 tools/README.md 를 본다.
 목소리(voice)를 넣으면 말소리 구간을 찾아 장면마다 하나씩 맞추고, 장면 길이를 말 길이에 맞춘다.
 """
 import json, math, os, re, shutil, subprocess, sys, tempfile
@@ -22,12 +23,86 @@ def hex_rgb(h):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+# ---------- 색 ----------
+import colorsys
+
+
+def rgb_hex(c): return "#%02X%02X%02X" % c
+
+
+def lum(c):
+    def ch(v):
+        v /= 255; return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(x) for x in c); return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True); return (la + 0.05) / (lb + 0.05)
+
+
+def hls(c): return colorsys.rgb_to_hls(*(x / 255 for x in c))
+
+
+def from_hls(h, l, s): return tuple(round(x * 255) for x in colorsys.hls_to_rgb(h % 1, max(0, min(1, l)), max(0, min(1, s))))
+
+
+def fit_contrast(c, bg, need):
+    """c 의 색상은 두고 밝기만 바꿔 bg 와의 대비를 need 이상으로 맞춘다."""
+    if contrast(c, bg) >= need: return c
+    h, l, s = hls(c)
+    up = lum(bg) < 0.4
+    for i in range(1, 21):
+        cand = from_hls(h, l + (i * 0.04 if up else -i * 0.04), s)
+        if contrast(cand, bg) >= need: return cand
+    return (255, 255, 255) if up else (12, 16, 40)
+
+
+def pick_accent(h, bg, text):
+    """배경과 대비가 크고, 보통 글자색과도 확실히 다른 강조색을 고른다."""
+    best, score = None, -1
+    for dh in (0.5, 0.42, 0.58, 0.15, 0.85):
+        for l in (0.2, 0.3, 0.4, 0.55, 0.65, 0.72, 0.8):
+            c = from_hls(h + dh, l, 0.9)
+            if contrast(c, text) < 1.7: continue           # 보통 글자와 구별이 안 되면 제외
+            sc = min(contrast(c, bg), 6) + min(contrast(c, text), 3) * 0.3
+            if sc > score: best, score = c, sc
+    return best or text
+
+
+def palette(given):
+    """사용자가 정한 색(최소 primary)으로 나머지를 채운다. 정한 색은 그대로 둔다."""
+    g = {k: hex_rgb(v) for k, v in given.items() if v}
+    if "primary" not in g:
+        sys.exit("릴스 색이 아직 정해지지 않았어요. AI에게 \"릴스 색 정해줘\"라고 말하면 분위기를 물어보고 정해 줘요.\n"
+                 "(context/brand.json 의 colors.primary 가 비어 있어요)")
+    P = g["primary"]; h, l, s = hls(P)
+    out = {"primary": P}
+    out["primary_deep"] = g.get("primary_deep") or from_hls(h, max(l - (0.18 if l < 0.6 else 0.1), l * 0.6), s)   # 같은 계열로 조금 진하게
+    if "text" in g:
+        out["text"] = g["text"]
+    else:   # 흰 글자와 어두운 글자 중 배경(위·아래 모두)에서 더 잘 보이는 쪽
+        dark = from_hls(h, 0.12, min(s, 0.5)); white = (255, 255, 255)
+        ws = min(contrast(white, P), contrast(white, out["primary_deep"]))
+        ds = min(contrast(dark, P), contrast(dark, out["primary_deep"]))
+        out["text"] = white if ws >= ds else dark
+    out["accent"] = g.get("accent") or pick_accent(h, P, out["text"])
+    out["surface"] = g.get("surface") or (255, 255, 255)
+    out["ink"] = g.get("ink") or from_hls(h, 0.1, min(s, 0.45))
+    warn = []
+    for a, b, need, what in (("text", "primary", 3, "배경 위 글자"), ("text", "primary_deep", 3, "배경 아래쪽 글자"),
+                             ("accent", "primary", 3, "강조 글자"), ("ink", "surface", 4.5, "카드 글자")):
+        r = contrast(out[a], out[b])
+        if r < need: warn.append(f"{what} 대비 {r:.1f} (권장 {need} 이상)")
+    return out, warn
+
+
 def load_brand():
     p = os.path.join(ROOT, "context", "brand.json")
     b = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
-    c = {"primary": "#2F5BFF", "primary_deep": "#1A2EAA", "accent": "#C6FF3D", "text": "#FFFFFF", "ink": "#0C1028"}
-    c.update(b.get("colors", {}))
-    return {"domain": b.get("domain", ""), "colors": {k: hex_rgb(v) for k, v in c.items()}, "fonts": b.get("fonts", {})}
+    colors, warn = palette(b.get("colors", {}))
+    for w in warn: print("주의: 글자가 잘 안 보일 수 있어요 -", w)
+    return {"domain": b.get("domain", ""), "colors": colors, "fonts": b.get("fonts", {}),
+            "background": b.get("background", "gradient")}
 
 
 FONT_CANDIDATES = {
@@ -49,7 +124,10 @@ def find_font(kind, given):
 
 BRAND = load_brand()
 C = BRAND["colors"]
-PRIMARY, DEEP, ACCENT, TEXT, INK = C["primary"], C["primary_deep"], C["accent"], C["text"], C["ink"]
+PRIMARY, DEEP, ACCENT, TEXT, INK, SURFACE = C["primary"], C["primary_deep"], C["accent"], C["text"], C["ink"], C["surface"]
+ACCENT_ON_VIDEO = fit_contrast(ACCENT, (20, 20, 20), 6)   # 영상 위 강조 글자는 어두운 화면에서도 보이게
+ON_SURFACE = PRIMARY if contrast(PRIMARY, SURFACE) >= 3 else INK      # 카드 위 숫자·주소 색
+SUB = tuple(round(INK[i] * 0.55 + SURFACE[i] * 0.45) for i in range(3))   # 카드 작은 글자
 FONT_FILES = {k: find_font(k, BRAND["fonts"].get(k)) for k in ("heavy", "bold")}
 _fonts = {}
 
@@ -87,6 +165,7 @@ def gradient():
     im = Image.new("RGB", (W, H)); d = ImageDraw.Draw(im)
     for y in range(H):
         k = y / H
+        if BRAND["background"] == "solid": k = 0
         d.line([(0, y), (W, y)], fill=tuple(int(PRIMARY[i] * (1 - k) + DEEP[i] * k) for i in range(3)))
     return im.convert("RGBA")
 
@@ -155,9 +234,9 @@ class Reel:
             ry = max(y + 40, 620) + 210 * r + int((1 - a) * 50)
             if ry + 180 > SAFE_BOTTOM - 80: break
             row = Image.new("RGBA", (W, 190), (0, 0, 0, 0)); rd = ImageDraw.Draw(row)
-            rd.rounded_rectangle([90, 5, 990, 185], 40, fill=TEXT)
+            rd.rounded_rectangle([90, 5, 990, 185], 40, fill=SURFACE)
             rd.text((140, 95), label, font=font("bold", 54), fill=INK, anchor="lm")
-            rd.text((940, 95), value, font=font("heavy", 92), fill=PRIMARY, anchor="rm")
+            rd.text((940, 95), value, font=font("heavy", 92), fill=ON_SURFACE, anchor="rm")
             row.putalpha(Image.eval(row.getchannel("A"), lambda v: int(v * a)))
             im.alpha_composite(row, (0, ry))
         footnote(d, s.get("note", self.note))
@@ -169,16 +248,16 @@ class Reel:
         if a > 0:
             layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
             for k, ln in enumerate(s.get("lines", [])):
-                line(ld, 860 + k * 130, ln, 104, outline=True)
+                line(ld, 860 + k * 130, ln, 104, color=(255, 255, 255), accent=ACCENT_ON_VIDEO, outline=True)   # 영상 위 자막은 늘 흰 글자 + 검은 테두리
             card = s.get("card")
             if card:
                 y = 1150
                 ld.rounded_rectangle([78, y + 10, W - 62, y + 240], 34, fill=(0, 0, 0, 90))
-                ld.rounded_rectangle([70, y, W - 70, y + 230], 34, fill=TEXT + (255,))
+                ld.rounded_rectangle([70, y, W - 70, y + 230], 34, fill=SURFACE + (255,))
                 ld.text((120, y + 82), card.get("title", ""), font=font("heavy", 54), fill=INK, anchor="lm")
-                ld.text((120, y + 152), card.get("sub", ""), font=font("bold", 38), fill=(80, 88, 110), anchor="lm")
+                ld.text((120, y + 152), card.get("sub", ""), font=font("bold", 38), fill=SUB, anchor="lm")
                 if BRAND["domain"]:
-                    ld.text((W - 110, y + 200), BRAND["domain"], font=font("bold", 30), fill=PRIMARY, anchor="rs")
+                    ld.text((W - 110, y + 200), BRAND["domain"], font=font("bold", 30), fill=ON_SURFACE, anchor="rs")
             layer.putalpha(Image.eval(layer.getchannel("A"), lambda v: int(v * a)))
             im.alpha_composite(layer)
         return im
@@ -209,13 +288,13 @@ class Reel:
             line(d, y, ln, 110); y += 140
         dom = s.get("domain", BRAND["domain"])
         if dom:
-            d.rounded_rectangle([140, y + 60, W - 140, y + 250], 40, fill=TEXT)
-            line(d, y + 155, dom, 88, color=PRIMARY, maxw=760)
+            d.rounded_rectangle([140, y + 60, W - 140, y + 250], 40, fill=SURFACE)
+            line(d, y + 155, dom, 88, color=ON_SURFACE, maxw=760)
             y += 250
         if s.get("tagline"):
             f = font("bold", 40); tw = d.textlength(s["tagline"], font=f)
             d.rounded_rectangle([CX - tw / 2 - 40, y + 60, CX + tw / 2 + 40, y + 150], 45, fill=ACCENT)
-            d.text((CX, y + 105), s["tagline"], font=f, fill=INK, anchor="mm")
+            d.text((CX, y + 105), s["tagline"], font=f, fill=INK if contrast(INK, ACCENT) >= contrast(SURFACE, ACCENT) else SURFACE, anchor="mm")
         footnote(d, s.get("note", self.note))
         return im
 
@@ -291,7 +370,8 @@ class Reel:
         st = self.starts()
         for i in range(n):
             sheet.paste(self.frame(st[i] + self.dur[i] * 0.85).convert("RGB").resize((360, 640)), (360 * i, 0))
-        out = os.path.join(self.work, "contact-sheet.png"); sheet.save(out); print("저장:", out)
+        out = os.path.join(self.work, "contact-sheet.png"); sheet.save(out)
+        if not getattr(self, "quiet", False): print("저장:", out)
 
     def render(self):
         fitted = self.fit_voice()
@@ -348,9 +428,39 @@ class Reel:
         print("저장:", out)
 
 
+def sample(out):
+    """지금 brand.json 색으로 장면 견본 한 장을 만든다(색을 정할 때 보여 주기용)."""
+    work = tempfile.mkdtemp(prefix="reel-sample-")
+    try:
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                        "gradients=s=1080x1920:c0=0x7a8a99:c1=0x2b3440:d=2", "-t", "2", os.path.join(work, "clip.mp4")], check=True)
+        shot = Image.new("RGB", (430, 1400), (246, 247, 250)); sd = ImageDraw.Draw(shot)
+        for i in range(7): sd.rounded_rectangle([20, 30 + i * 190, 410, 190 + i * 190], 18, fill=(225, 229, 236))
+        shot.save(os.path.join(work, "shot.png"))
+        name = (BRAND["domain"] or "내 서비스")
+        json.dump({"note": "견본 · 실제 문구는 작업마다 달라요", "scenes": [
+            {"type": "title", "lines": ["겨울 할인", "지금 *최대 30%*"], "rows": [["첫 구매", "30%"], ["재구매", "15%"]]},
+            {"type": "clip", "video": "clip.mp4", "lines": ["오늘만 *무료 배송*"], "card": {"title": "카드 제목", "sub": "작은 설명 글자"}},
+            {"type": "phone", "image": "shot.png", "lines": ["사이트에서 바로", "확인해 보세요"]},
+            {"type": "end", "lines": ["지금", "확인해 보세요"], "tagline": "한 줄 소개"}]},
+            open(os.path.join(work, "reel.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        r = Reel(work); r.quiet = True
+        try:
+            r.preview()
+        finally:
+            shutil.rmtree(r.tmp, ignore_errors=True)
+        shutil.move(os.path.join(work, "contact-sheet.png"), out)
+        c = BRAND["colors"]
+        print("저장:", out, "\n색:", ", ".join(f"{k} {rgb_hex(v)}" for k, v in c.items()))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     if not shutil.which("ffmpeg"): sys.exit("ffmpeg 가 필요해요. macOS: brew install ffmpeg / Ubuntu: sudo apt install -y ffmpeg")
+    if sys.argv[1] == "--sample":
+        return sample(os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "color-sample.png"))
     r = Reel(os.path.abspath(sys.argv[1]))
     try:
         r.preview() if "--preview" in sys.argv else r.render()

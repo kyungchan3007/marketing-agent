@@ -1,13 +1,15 @@
 {
-  "name": "서비스 이름",
-  "domain": "example.com",
+  "name": "",
+  "domain": "",
   "colors": {
-    "primary": "#2F5BFF",
-    "primary_deep": "#1A2EAA",
-    "accent": "#C6FF3D",
-    "text": "#FFFFFF",
-    "ink": "#0C1028"
+    "primary": "",
+    "primary_deep": "",
+    "accent": "",
+    "text": "",
+    "surface": "",
+    "ink": ""
   },
+  "background": "gradient",
   "fonts": {
     "heavy": "",
     "bold": ""
