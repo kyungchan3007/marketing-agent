@@ -1,45 +1,96 @@
+<div align="center">
+
+<img src=".github/assets/computer.png" width="96" alt="">
+
 # marketing-agent
 
-어느 서비스에서나 쓸 수 있는 마케팅 에이전트 팀 템플릿이에요. AI 팀원들이 블로그 원고, 인스타 릴스, 유튜브 쇼츠 자료를 만들고, 게시는 사람이 직접 해요.
+<img src="https://img.shields.io/badge/Claude_Code-지원-1d2580?style=flat-square" alt="Claude Code"> <img src="https://img.shields.io/badge/Codex-지원-1d2580?style=flat-square" alt="Codex"> <img src="https://img.shields.io/badge/혼자_쓰기-설치_없음-c44d07?style=flat-square" alt="혼자 쓰기 설치 없음">
 
-- PC에 설치한 AI 도구(Claude Code, Codex 등)에서 동작해요. 웹 채팅에서는 쓸 수 없어요.
-- 팀 운영은 [OpenRig](https://github.com/mvschwarz/openrig), 팀원 화면은 herdr를 써요.
+[**ZIP 내려받기**](https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip) · [사용 설명서](GUIDE.md)
 
-## 먼저 둘러보기
+</div>
 
-내려받은 폴더의 **`onboarding.html`을 더블클릭**하면 브라우저에서 열려요. 이 팀이 어떻게 생겼는지, 혼자 쓰기·팀으로 쓰기를 어떻게 시작하는지 그림으로 보여 줘요. 인터넷 연결 없이도 열려요(연결돼 있으면 글꼴이 더 예쁘게 나와요).
+<br>
 
-## 시작하기
+<table align="center">
+  <tr>
+    <td align="center" width="150"><img src=".github/assets/notebook.png" width="56" alt=""><br><b>블로그</b><br><sub>주제 → 원고 → 검수</sub></td>
+    <td align="center" width="150"><img src=".github/assets/video-camera.png" width="56" alt=""><br><b>인스타 릴스</b><br><sub>구성안 → 재료 → 영상</sub></td>
+    <td align="center" width="150"><img src=".github/assets/megaphone.png" width="56" alt=""><br><b>유튜브 쇼츠</b><br><sub>대본 → 제목 → 영상</sub></td>
+    <td align="center" width="150"><img src=".github/assets/bulb.png" width="56" alt=""><br><b>성과 분석</b><br><sub>지표 → 보고서</sub></td>
+  </tr>
+</table>
 
-1. 이 저장소를 내려받아요. **git 정보 없이** 파일만 받으면 돼요.
-   - 브라우저: [ZIP 내려받기](https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip) → 압축을 풀면 `marketing-agent-main` 폴더가 생겨요. 이름은 바꿔도 돼요.
-   - 터미널: `curl -L https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.tar.gz | tar xz`
-   - `git clone`은 쓰지 않아도 돼요. 이 템플릿의 원본 저장소와 연결되지 않아서, 실수로 올라갈 일이 없어요.
-2. AI 도구로 이 폴더를 작업 폴더로 열어요. (터미널이라면 이 폴더에서 `claude` 또는 `codex`)
-3. 처음 한 번 "내 서비스 설정해줘"라고 말해요. AI가 서비스 이름, 타깃, 말투 같은 것을 물어보고 저장해요.
-4. 둘 중 하나를 말해요.
-   - 바로 써 보기: "혼자 써볼래. 겨울 할인 블로그 글 써줘" (설치 없이 AI 하나가 모든 역할을 맡아요)
-   - 팀으로 쓰기: "GUIDE.md 보고 처음 설정해줘" (AI 여러 명이 동시에 일해요)
+<br>
 
-명령어를 몰라도 돼요. 자세한 내용은 [GUIDE.md](GUIDE.md)에 있어요.
+> [!IMPORTANT]
+> **모든 프롬프트는 예시예요.** 임의로 작성한 거라 내 프로젝트에 맞게 바꿔 써야 해요.
+> md 파일을 직접 고치지 말고, AI에게 찾아 달라고 한 뒤 고쳐 달라고 하세요.
+> 예: "릴스 구성안 프롬프트 찾아줘" → "15초 말고 30초 기준으로 바꿔줘"
 
-## 폴더
+## 🚀 시작하기
+
+1. **내려받기** · [ZIP 내려받기](https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.zip) → 압축 풀기. `git clone`은 필요 없어요.
+2. **둘러보기** · 폴더 안의 `onboarding.html`을 더블클릭하면 그림 안내가 열려요.
+3. **열기** · AI 도구로 폴더를 열어요. 터미널이라면 폴더에서 `claude` 또는 `codex`.
+4. **서비스 알려 주기** · 처음 말을 걸면 AI가 서비스 이름, 타깃, 말투를 먼저 물어봐요.
+5. **일 시키기** · 아래처럼 말해요.
+
+<details>
+<summary>터미널로 내려받기</summary>
+
+```bash
+curl -L https://github.com/kyungchan3007/marketing-agent/archive/refs/heads/main.tar.gz | tar xz
+cd marketing-agent-main
+claude
+```
+</details>
+
+> [!NOTE]
+> PC에 설치한 AI 도구(Claude Code, Codex 등)에서 동작해요. 웹 채팅(claude.ai, chatgpt.com)에서는 쓸 수 없어요.
+
+## 💬 이렇게 부탁해요
+
+| 하고 싶은 일 | AI에게 할 말 |
+|---|---|
+| 혼자 써 보기 | "혼자 써볼래. 겨울 할인 블로그 글 써줘" |
+| 릴스 만들기 | "겨울 할인 릴스 만들어줘" · "이 릴스처럼 만들어줘: (주소)" |
+| 성과 분석 | "지난달 성과 분석해줘" · "경쟁사 분석해줘" |
+| 규칙 남기기 | "이 규칙 추가해줘: 할인 문구는 내가 확인한 뒤에만 써" |
+| 프롬프트 바꾸기 | "릴스 구성안 프롬프트 찾아줘" → "30초 기준으로 바꿔줘" |
+| 팀으로 쓰기 | "GUIDE.md 보고 처음 설정해줘" |
+
+구성안 확인, 재료 고르기, 미리보기처럼 사람이 정할 곳에서는 AI가 멈추고 물어요. 전체 목록은 [GUIDE.md](GUIDE.md)에 있어요.
+
+## 👥 혼자 쓰기 · 팀으로 쓰기
+
+| | 혼자 쓰기 | 팀으로 쓰기 |
+|---|---|---|
+| 준비 | AI 도구 하나 | [OpenRig](https://github.com/mvschwarz/openrig), tmux, herdr |
+| 방식 | AI 하나가 팀장 → 담당 → 팀장 역할을 차례로 | 팀장과 블로그·릴스·쇼츠 담당이 동시에 |
+| 추천 | 처음 써 보는 분 | 채널 여러 개를 함께 돌리는 분 |
+
+결과물, 규칙, 폴더는 같아서 언제든 바꿔도 이어져요.
+
+## 🏷️ 사용 중인 프로젝트
+
+<p><img src="https://img.shields.io/badge/Flapfx-사용_중-2b9bb0?style=for-the-badge" alt="Flapfx"> <img src="https://img.shields.io/badge/dayro-사용_중-2b9bb0?style=for-the-badge" alt="dayro"> <img src="https://img.shields.io/badge/옷장딜러-사용_중-2b9bb0?style=for-the-badge" alt="옷장딜러"></p>
+
+## 📁 폴더
 
 | 폴더 | 내용 |
 |---|---|
-| `onboarding.html` | 처음 보는 사람을 위한 안내 페이지. 브라우저로 열어요 |
 | `AGENTS.md` | 팀 설계. 모든 AI 도구가 읽어요 |
-| `GUIDE.md` | 사용 설명서. 사람용 안내와 AI용 절차 |
+| `GUIDE.md` | 사용 설명서 |
+| `onboarding.html` | 그림 안내 페이지 |
 | `context/` | 서비스, 채널, 규칙, 교정 기록 |
-| `playbooks/` | 채널별 작업 순서 |
+| `playbooks/` | 블로그, 릴스, 쇼츠 작업 순서 |
+| `.agents/skills/` | 마케팅 스킬 8개 (분석, 캠페인 계획, 브랜드 점검 등) |
 | `content/` | 만든 결과물과 발행 기록 |
-| `references/` · `research/` | 참고 자료, 검색어·출처 조사 |
-| `datasets/` | 조사용 원본 (팀이 쓰는 스킬 아님) |
-| `templates/` | 인계서 양식 |
+| `research/` · `references/` | 분석 결과, 검색어 조사, 참고 자료 |
 | `rigs/marketing/` | 팀 설정 (OpenRig) |
-| `tools/` | 릴스 영상·블로그 HTML·게시 준비 스크립트 (고치지 않아요) |
-| `.agents/skills/` | 마케팅 스킬 8개 |
+| `templates/` · `tools/` | 인계서 양식, 영상·HTML·게시 준비 스크립트 |
 
-## 포함된 외부 자료
+## 📎 포함된 외부 자료
 
-`onboarding.html`의 3D 아이콘은 [3dicons](https://3dicons.co)(CC0), 글꼴은 Google Fonts의 Jua(OFL)예요. `.agents/skills/`의 마케팅 스킬 8개는 Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)의 marketing 플러그인에서 가져왔어요. Apache-2.0 라이선스이고, 원문은 `.agents/skills/LICENSE-marketing-skills`에 있어요.
+- 3D 아이콘: [3dicons](https://3dicons.co) (CC0) · 글꼴: Google Fonts Jua (OFL)

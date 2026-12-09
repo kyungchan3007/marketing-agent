@@ -12,10 +12,6 @@ content/**/*.wav
 content/**/clips/
 content/**/ig-state*.json
 
-# 조사용 원본 데이터 (PC에만 둠)
-datasets/raw/
-datasets/normalized/
-
 # OpenRig가 만드는 파일
 .openrig/
 .claude/plugins/
