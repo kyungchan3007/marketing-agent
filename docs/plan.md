@@ -24,7 +24,7 @@ brief.md → facts.md(모든 주장에 1차 출처와 기준일) → draft.md �
 ### 릴스 (`playbooks/reels.md`)
 1. storyboard.md: 장면, 시간, 자막, 카드. 9:16, 화면 가림 영역(위 200px · 아래 400px · 오른쪽) 피하기
 2. 영상: [Pexels](https://www.pexels.com/videos/) 무료 영상. 영상마다 페이지의 무료 표기와 [Pexels 라이선스](https://www.pexels.com/license/)를 확인한다. 검색과 다운로드는 [Pexels API](https://www.pexels.com/api/) 키로 자동화할 수 있다(선택)
-3. 음악: [Mixkit 무료 음원](https://mixkit.co/free-stock-music/). [Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree)를 확인한다
+3. 음악: [Mixkit 무료 음원](https://mixkit.co/free-stock-music/). [Mixkit Stock Music Free License](https://mixkit.co/license/#license-music)를 확인한다
 4. 또는 내 서비스 화면을 직접 캡처하거나 녹화해서 쓴다(`capture_site.mjs`를 URL만 바꿔 쓰게 일반화)
 5. 합성: `make_reel.py`(브랜드 색·글꼴·도메인은 `context/brand`에서 읽게 일반화), 해설 녹음 합성 `make_reel_voice.py`(목소리 음량 기본 -21 LUFS)
 6. caption.txt, sources.md(영상 · 음원 · 숫자의 출처와 라이선스 확인일)
