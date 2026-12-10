@@ -215,7 +215,7 @@ class Reel:
         self.tmp = tempfile.mkdtemp(prefix="reel-")
         self.header = self.spec.get("header")          # 위 고정 제목 띠: {"lines": ["한 줄", "*강조* 한 줄"]}
         self.tag = bool(self.header) and self.header.get("style") == "tag"   # "tag": 검은 띠 대신 작은 꼬리표
-        self.shift = (110 if self.tag else HEADER_H + 40) if self.header else 0   # 띠가 있으면 장면 글자를 그만큼 내린다
+        self.shift = (110 + 62 * (len(self.header.get("lines", [])[:2]) - 1) if self.tag else HEADER_H + 40) if self.header else 0   # 띠가 있으면 장면 글자를 그만큼 내린다
         self.clip_frames, self.shots, self.corners = {}, {}, {}
 
     def path(self, p):
@@ -497,11 +497,13 @@ class Reel:
         """영상 내내 위에 떠 있는 제목 띠. 중간부터 본 사람도 무슨 영상인지 알 수 있게."""
         if not hasattr(self, "_head") and self.tag:   # 작은 꼬리표: 한 줄로 합쳐 강조색 알약 모양
             hd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(hd)
-            txt = " ".join(self.header.get("lines", [])); f = font("heavy", 48)
-            tw = d.textlength(txt.replace("*", ""), font=f)
+            ls = self.header.get("lines", [])[:2]; f = font("heavy", 48)
+            tw = max(d.textlength(l.replace("*", ""), font=f) for l in ls)
             ink = INK if contrast(INK, ACCENT) >= contrast((255, 255, 255), ACCENT) else (255, 255, 255)
-            d.rounded_rectangle([CX - tw / 2 - 36, SAFE_TOP + 4, CX + tw / 2 + 36, SAFE_TOP + 86], 41, fill=ACCENT + (245,))
-            line(d, SAFE_TOP + 45, txt, 48, color=ink, accent=ink, maxw=960)
+            h = 82 + 62 * (len(ls) - 1)      # 두 줄이면 꼬리표도 두 줄 높이
+            d.rounded_rectangle([CX - tw / 2 - 40, SAFE_TOP + 4, CX + tw / 2 + 40, SAFE_TOP + 4 + h], 36, fill=ACCENT + (245,))
+            for k, l in enumerate(ls):
+                line(d, SAFE_TOP + 45 + 62 * k, l, 48, color=ink, accent=ink, maxw=960)
             self._head = hd
         if not hasattr(self, "_head"):
             hd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(hd)
