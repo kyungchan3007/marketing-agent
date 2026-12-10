@@ -58,6 +58,7 @@
 | 참고할 릴스 알려 주기 | "이 릴스 분위기 참고해서 만들어줘: (주소)" |
 | 인스타에 올리기 | "인스타 게시 준비해줘" (처음이면 "인스타 API 연결 도와줘") |
 | 네이버 검색어 도구 키 넣기 | "네이버 검색량 보고 싶어. 키 넣는 법 알려줘" |
+| 성과 모으기 | "지난주 올린 릴스 성과 모아줘" (올린 지 1일·7일이 지나면 AI가 먼저 물어봐요) |
 | 성과 분석 | "지난달 성과 분석해줘" / "경쟁사 분석해줘" / "검색 노출 점검해줘" |
 | 프롬프트 찾기 | "릴스 구성안 프롬프트 찾아줘" / "성과 분석 스킬 보여줘" |
 | 프롬프트 바꾸기 | "분석할 때 전환을 예약으로 바꿔줘" / "구성안은 30초 기준으로 바꿔줘" |
@@ -89,11 +90,13 @@ WSL2는 Windows 안에서 Linux를 돌려 주는 Microsoft의 무료 기능이�
 | 순서 | AI가 할 일 | 사람이 할 일 |
 |---|---|---|
 | 0 | 무엇을 알릴지, 목적, 핵심 메시지, 길이를 물어서 요약(`brief.md`)을 보여 줘요. 참고 주소를 주면 가져올 것과 안 가져올 것을 나눠 적어요 | 빈 칸 답하기, 요약 확인 |
+| 0-1 | 내 분야에서 잘되는 유튜브 쇼츠·인스타 릴스를 5개씩 찾아 링크와 분석을 보여 줘요 | 볼 것 고르기. 인스타는 로그인이 필요할 수 있어요 |
 | 1 | 장면, 자막, 시간을 짠 구성안(`storyboard.md`)을 보여 줘요 | 내용 확인 |
 | 2 | 장면마다 영상·음악 후보를 2~3개씩 주소와 함께 보여 줘요(`candidates.md`) | **골라요.** 음악은 AI가 들을 수 없어서 직접 들어 보고 골라요 |
 | 3 | 고른 재료를 받아서 장면 미리보기 한 장을 보여 줘요 | 확인하거나 고쳐 달라고 해요 |
 | 4 | 영상(`reel.mp4`)과 게시글(`caption.txt`)을 만들어요 | 끝까지 보고 확인 |
 | 5 | 쓴 재료의 출처와 라이선스를 `sources.md`에 남겨요 | 아래 "인스타그램에 올리기"로 |
+| 6 | 같은 내용으로 쇼츠·블로그 것도 만들지 물어봐요. 켜 둔 채널만 보여 줘요 | 고르거나 "괜찮아요" |
 
 목소리 해설을 넣고 싶으면 AI가 써 준 대본을 휴대폰으로 녹음해서 주세요. 장면 길이를 말에 맞춰 줘요.
 
@@ -101,7 +104,7 @@ WSL2는 Windows 안에서 Linux를 돌려 주는 Microsoft의 무료 기능이�
 
 | 재료 | 받는 곳 |
 |---|---|
-| 영상 | [Pexels 무료 영상](https://www.pexels.com/videos/) |
+| 영상 | [Pexels](https://www.pexels.com/videos/), [Pixabay](https://pixabay.com/videos/), [Coverr](https://coverr.co), 한국 장면은 [공유마당](https://gongu.copyright.or.kr) |
 | 배경음 | [Mixkit 무료 음악](https://mixkit.co/free-stock-music/) |
 | 효과음 | [Mixkit 무료 효과음](https://mixkit.co/free-sound-effects/) |
 | 내 서비스 화면 | 내 사이트를 휴대폰 화면 크기로 캡처 |
@@ -137,7 +140,7 @@ AI가 그 사이트의 라이선스를 확인해서 알려 주고, 문제가 없
 | 1 | 인스타 앱 → 설정 → 계정 유형에서 **프로페셔널 계정**(비즈니스 또는 크리에이터)으로 바꿔요 | 어디를 누르는지 안내해요 |
 | 2 | **페이스북 페이지**를 만들고 인스타 계정과 연결해요 (페이스북 페이지 설정 → 연결된 계정 → Instagram) | 안내해요 |
 | 3 | [developers.facebook.com](https://developers.facebook.com)에서 개발자로 가입하고 **앱**을 만들어요 (유형: 비즈니스). 앱에 Instagram 제품을 추가해요 | 화면마다 무엇을 고르는지 안내해요 |
-| 4 | [그래프 API 탐색기](https://developers.facebook.com/tools/explorer/)에서 내 앱을 고르고 권한 `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`를 체크한 뒤 **액세스 토큰 생성**을 눌러요 | 권한 이름을 알려 줘요 |
+| 4 | [그래프 API 탐색기](https://developers.facebook.com/tools/explorer/)에서 내 앱을 고르고 권한 `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`(성과 보기), `pages_show_list`, `pages_read_engagement`, `business_management`를 체크한 뒤 **액세스 토큰 생성**을 눌러요 | 권한 이름을 알려 줘요 |
 | 5 | [액세스 토큰 디버거](https://developers.facebook.com/tools/debug/accesstoken/)에 토큰을 붙여 넣고 **액세스 토큰 연장**을 눌러 긴 토큰(약 60일)을 받아요 | 안내해요 |
 | 6 | `.env` 파일의 `IG_ACCESS_TOKEN=` 뒤에 토큰을 붙여 넣고 저장해요. **토큰은 대화창에 붙여 넣지 마세요** | `.env`가 없으면 만들어 두고, 어느 칸인지 알려 줘요 |
 | 7 | | 토큰으로 내 인스타 계정 번호(`IG_USER_ID`)를 찾아 알려 줘요. 사람이 `.env`에 넣어요 |
@@ -152,7 +155,8 @@ AI가 그 사이트의 라이선스를 확인해서 알려 주고, 문제가 없
 | "인스타 게시 준비해줘"라고 말해요 | 같은 캡션이 이미 올라갔는지 확인하고, 영상을 인스타 서버에 올려 둔 뒤 멈춰요 |
 | 영상과 캡션을 끝까지 봐요 | 확인할 영상 파일과 캡션을 보여 줘요 |
 | 괜찮으면 터미널에 명령 한 줄을 넣고 `게시`라고 입력해요 | 넣을 명령을 알려 줘요 (AI는 게시하지 않아요) |
-| | 게시 주소를 `content/published-log.md`에 기록해요 |
+| | 게시 주소를 `content/published-log.md`에 기록하고, 1일·7일 뒤 점검 날짜를 적어요 |
+| 1일·7일 뒤 "성과 모을까요?"에 답해요 | 조회, 저장, 공유를 모아 지난 게시물과 비교해 보여 줘요(`playbooks/performance.md`) |
 
 ### 그래도 자동 게시를 원한다면 (C, 권하지 않음)
 
@@ -395,7 +399,7 @@ rig terminal open marketing --window
   python3 tools/ig_publish_reel.py --state content/reels/<작업>/ig-state.json --publish
   ```
 - **자동 게시:** 사용자가 `.env`에 `IG_ALLOW_AGENT_PUBLISH=yes`를 직접 적어 둔 경우에만, 그리고 이번 게시물에 대해 사용자가 대화에서 "올려"라고 확인한 뒤에만 `--publish --confirm 게시`로 실행한다. 이 값을 AI가 `.env`에 쓰거나 권하지 않는다. 사용자가 자동 게시를 원하면 권하지 않는 이유를 한 번 설명하고 결정은 사용자에게 맡긴다.
-- **게시 뒤:** `ig-state.json`의 `permalink`를 `content/published-log.md`에 한 줄 기록한다.
+- **게시 뒤:** `ig-state.json`의 `permalink`를 `content/published-log.md`에 한 줄 기록하고, "다음 점검"에 올린 날 +1일, +7일을 적는다. 성과는 `playbooks/performance.md`로 모은다.
 - **오류:** 토큰 만료(코드 190)면 위 표 4~6번을 다시 안내한다. 권한 오류면 4번 권한 목록을 다시 확인하게 한다.
 
 ## 14. 상태 확인

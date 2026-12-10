@@ -9,4 +9,6 @@
 2. `title.md`: 제목 후보 3개(첫 문장과 같은 약속), 설명(첫 줄에 검색어), 태그. 검색·채널 화면용 커버는 `make_reel.py`가 만든 `cover.png`를 써요.
 3. `sources.md`: 출처와 라이선스
 
+릴스에서 이어 만들 때(`playbooks/reels.md` 9번)는 1번을 건너뛰고 릴스의 `reel.mp4`와 `cover.png`를 그대로 써요. `title.md`만 새로 쓰고, `sources.md`는 원본 것을 복사해요.
+
 업로드는 사용자가 직접 해요.

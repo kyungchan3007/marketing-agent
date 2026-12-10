@@ -12,6 +12,7 @@
 | `capture_site.mjs` | 내 사이트를 휴대폰 화면으로 캡처 | Node.js 22, Chrome |
 | `md_to_blog_html.py` | 원고(`draft.md`)를 티스토리·네이버 붙여넣기용 HTML로 | Python |
 | `ig_publish_reel.py` | 인스타 릴스 게시 준비 (게시는 사람이 직접) | Python, `.env`의 IG 키 (`GUIDE.md` 참고) |
+| `ig_insights.py` | 내 인스타 게시물 성과(조회, 도달, 저장, 공유 등) 가져오기. 읽기만 해요 | 게시 도구와 같은 IG 키 + `instagram_manage_insights` 권한 |
 | `naver/naver_keyword_volume.py` | 네이버 월간 검색량 조회 | `.env`의 네이버 검색광고 키 |
 | `naver/naver_datalab_trend.py` | 네이버 검색어 트렌드(상대 추이) 조회 | `.env`의 네이버 개발자 키 |
 
