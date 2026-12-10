@@ -30,16 +30,17 @@ python3 tools/make_reel.py --sample 견본.png                       # 지금 �
 ```json
 {
   "note": "2026.12.09 기준",
+  "header": {"lines": ["겨울 신간 *3권*", "뭐부터 읽지?"]},
   "music": "music/track.mp3",
   "music_start": 12,
   "voice": "voice.m4a",
   "scenes": [
-    {"type": "title", "lines": ["만 원이면", "지금 *얼마?*"],
-     "rows": [["베트남", "19.8만 동"], ["태국", "257바트"]]},
-    {"type": "clip", "video": "clips/tokyo.mp4", "start": 2, "seconds": 3,
-     "lines": ["100엔 = *824원*"], "card": {"title": "엔화 환율", "sub": "최근 90일 중 낮은 쪽"}},
-    {"type": "phone", "image": "site/home.png", "lines": ["사이트에서 바로", "매일 바뀌는 환율 확인"], "scroll": 370},
-    {"type": "end", "lines": ["떠나기 전에", "한 번 확인"], "tagline": "환율 · 여행 물가 · 직구 계산"}
+    {"type": "title", "lines": ["이번 주", "*추천* 3권"],
+     "rows": [["소설", "눈의 시간"], ["에세이", "온기"]]},
+    {"type": "clip", "video": "clips/snow.mp4", "start": 2, "seconds": 3,
+     "lines": ["추운 밤엔 *짧은 소설*"], "card": {"title": "눈의 시간", "sub": "한 시간이면 다 읽어요"}},
+    {"type": "phone", "image": "site/home.png", "lines": ["사이트에서 바로", "예약하고 찾아가기"], "scroll": 370},
+    {"type": "end", "lines": ["책 좋아하는 친구에게", "*보내 주세요*"], "tagline": "동네 책방 · 매주 신간 추천"}
   ]
 }
 ```
@@ -50,6 +51,8 @@ python3 tools/make_reel.py --sample 견본.png                       # 지금 �
 | `clip` | Pexels 같은 영상 위에 자막. `card`를 넣으면 아래에 정보 카드 |
 | `phone` | `capture_site.mjs`로 찍은 화면을 휴대폰 틀 안에서 천천히 스크롤 |
 | `end` | 마지막 장면. 문구 + 사이트 주소(`brand.json`의 domain) + 한 줄 소개 |
+
+- `header`: 영상 내내 위에 떠 있는 제목 띠(두 줄까지). 넣으면 장면 글자가 그만큼 아래로 내려가요. 장면이 넘어갈 때도 띠는 그대로 있어요.
 
 - 글자에서 `*강조*`로 감싼 부분은 강조색(accent)으로 나와요. 길면 글자 크기가 알아서 줄어요.
 - 글자는 단어 단위로 차례로 떠요. 한 줄 전체를 한 번에 띄우려면 `"text_motion": "line"`. 단어 사이 간격은 `"word_seconds"`(기본 0.14초).

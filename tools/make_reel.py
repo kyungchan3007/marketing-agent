@@ -16,6 +16,7 @@ W, H, FPS = 1080, 1920, 30
 CX = W // 2
 SWIPE = 0.4          # 장면을 옆으로 넘기는 시간(초)
 SAFE_TOP, SAFE_BOTTOM = 200, H - 400   # 인스타 화면 가림 영역을 피한 범위
+HEADER_H = 250                          # 위 고정 제목 띠 높이(SAFE_TOP 부터)
 
 
 # ---------- 설정 ----------
@@ -143,12 +144,12 @@ def ease(x):
 
 # ---------- 글자 ----------
 def parts(s):
-    """'만 원이면 *257바트*' -> [('만 원이면 ', False), ('257바트', True)]"""
+    """'지금 *30% 할인*' -> [('지금 ', False), ('30% 할인', True)]"""
     return [(t, i % 2 == 1) for i, t in enumerate(re.split(r"\*", s)) if t]
 
 
 def tokens(s):
-    """'만 원이면 *257바트*' -> [('만 ', False), ('원이면 ', False), ('257바트', True)] (단어 단위)"""
+    """'지금 *30% 할인*' -> [('지금 ', False), ('30% ', True), ('할인', True)] (단어 단위)"""
     return [(w, hi) for t, hi in parts(s) for w in re.findall(r"\s*\S+\s*", t)]
 
 
@@ -212,6 +213,8 @@ class Reel:
         self.note = self.spec.get("note", "")
         self.dur = [float(s.get("seconds", 3)) for s in self.scenes]
         self.tmp = tempfile.mkdtemp(prefix="reel-")
+        self.header = self.spec.get("header")          # 위 고정 제목 띠: {"lines": ["한 줄", "*강조* 한 줄"]}
+        self.shift = HEADER_H + 40 if self.header else 0   # 띠가 있으면 장면 글자를 그만큼 내린다
         self.clip_frames, self.shots = {}, {}
 
     def path(self, p):
@@ -250,7 +253,10 @@ class Reel:
         im = BG.copy(); d = ImageDraw.Draw(im)
         lines = s.get("lines", [])
         rv = self.reveal(s, t, lines)
-        y = 380
+        y = 380 + self.shift
+        if not s.get("rows") and lines:   # 카드가 없으면 글자를 화면 가운데로
+            block = 130 + 110 * (len(lines) - 1)
+            y = (SAFE_TOP + self.shift + SAFE_BOTTOM) / 2 - block / 2 + 50
         for k, ln in enumerate(lines):
             line(d, y, ln, 120 if k == 0 else 84, shown=rv[k]); y += 130 if k == 0 else 110
         for r, (label, value) in enumerate(s.get("rows", [])):
@@ -294,8 +300,8 @@ class Reel:
         im = BG.copy(); d = ImageDraw.Draw(im)
         lines = s.get("lines", [])[:3]; rv = self.reveal(s, t, lines)
         for k, ln in enumerate(lines):
-            line(d, 300 + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold", shown=rv[k])
-        PW, BEZ, top = 700, 22, 640
+            line(d, 300 + self.shift + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold", shown=rv[k])
+        PW, BEZ, top = 700, 22, 640 + self.shift
         PH_ = H - top + 200                       # 아래는 화면 밖으로 잘림
         SW, SH = PW - 2 * BEZ, PH_ - 2 * BEZ
         sh = self.shot(s["image"], SW)
@@ -368,8 +374,22 @@ class Reel:
             im = Image.new("RGBA", (W, H))
             im.alpha_composite(self.scene(i - 1, self.dur[i - 1] - 0.001), (-dx, 0))
             if dx > 0: im.alpha_composite(self.scene(i, t), (W - dx, 0))
-            return im
-        return self.scene(i, t)
+        else:
+            im = self.scene(i, t)
+        if self.header: self.draw_header(im)
+        return im
+
+    def draw_header(self, im):
+        """영상 내내 위에 떠 있는 제목 띠. 중간부터 본 사람도 무슨 영상인지 알 수 있게."""
+        if not hasattr(self, "_head"):
+            hd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(hd)
+            d.rectangle([0, SAFE_TOP - 30, W, SAFE_TOP + HEADER_H], fill=(12, 12, 16, 235))
+            ls = self.header.get("lines", [])[:2]
+            ys = [SAFE_TOP + HEADER_H / 2] if len(ls) == 1 else [SAFE_TOP + 70, SAFE_TOP + 175]
+            for k, ln in enumerate(ls):
+                line(d, ys[k], ln, 88, color=(255, 255, 255), accent=fit_contrast(ACCENT, (12, 12, 16), 7), maxw=960)
+            self._head = hd
+        im.alpha_composite(self._head)
 
     # ---------- 목소리 ----------
     def speech_segments(self, voice):
