@@ -9,7 +9,7 @@
 목소리(voice)를 넣으면 말소리 구간을 찾아 장면마다 하나씩 맞추고, 장면 길이를 말 길이에 맞춘다.
 """
 import json, math, os, re, shutil, subprocess, sys, tempfile
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1080, 1920, 30
@@ -214,8 +214,9 @@ class Reel:
         self.dur = [float(s.get("seconds", 3)) for s in self.scenes]
         self.tmp = tempfile.mkdtemp(prefix="reel-")
         self.header = self.spec.get("header")          # 위 고정 제목 띠: {"lines": ["한 줄", "*강조* 한 줄"]}
-        self.shift = HEADER_H + 40 if self.header else 0   # 띠가 있으면 장면 글자를 그만큼 내린다
-        self.clip_frames, self.shots = {}, {}
+        self.tag = bool(self.header) and self.header.get("style") == "tag"   # "tag": 검은 띠 대신 작은 꼬리표
+        self.shift = (110 if self.tag else HEADER_H + 40) if self.header else 0   # 띠가 있으면 장면 글자를 그만큼 내린다
+        self.clip_frames, self.shots, self.corners = {}, {}, {}
 
     def path(self, p):
         p = os.path.join(self.work, p)
@@ -230,11 +231,15 @@ class Reel:
     # 스톡 영상 장면: 필요한 길이만큼 프레임을 미리 뽑아 둔다
     def prepare_clips(self):
         for i, s in enumerate(self.scenes):
-            if s.get("type") != "clip": continue
+            src = s if s.get("type") == "clip" else s.get("bg") if isinstance(s.get("bg"), dict) else None
+            if not src or not src.get("video"): continue
             d = os.path.join(self.tmp, f"clip{i}"); os.makedirs(d, exist_ok=True)
-            subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(s.get("start", 0)),
-                            "-t", str(self.dur[i] + 0.1), "-i", self.path(s["video"]),
-                            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness=-0.05:saturation=1.1",
+            fo = s.get("focus", {})      # "focus": {"zoom": 1.6, "x": 0.4, "y": 0.4} 영상을 확대해 한 곳을 크게
+            z, fx, fy = float(fo.get("zoom", 1)), float(fo.get("x", 0.5)), float(fo.get("y", 0.5))
+            zw, zh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
+            subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(src.get("start", 0)),
+                            "-t", str(self.dur[i] + 0.1), "-i", self.path(src["video"]),
+                            "-vf", f"scale={zw}:{zh}:force_original_aspect_ratio=increase,crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})*{fy},fps={FPS},eq=brightness=-0.05:saturation=1.1",
                             "-q:v", "3", os.path.join(d, "f%05d.jpg")], check=True)
             self.clip_frames[i] = sorted(os.listdir(d))
 
@@ -249,8 +254,16 @@ class Reel:
             self.shots[p] = im.resize((sw, int(im.height * sw / im.width)), Image.LANCZOS)
         return self.shots[p]
 
+    def backdrop(self, s, t):
+        """장면 배경. "bg": {"video": ..., "start": 초} 가 있으면 어둡게 깐 영상, 없으면 브랜드 색."""
+        i = self.scenes.index(s)
+        if i not in self.clip_frames: return BG.copy(), {}
+        im = self.clip_bg(i, t)
+        im.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * float(s["bg"].get("dim", 0.45))))))
+        return im, {"color": (255, 255, 255), "accent": ACCENT_ON_VIDEO, "outline": True}
+
     def title(self, s, t):
-        im = BG.copy(); d = ImageDraw.Draw(im)
+        im, on = self.backdrop(s, t); d = ImageDraw.Draw(im)
         lines = s.get("lines", [])
         rv = self.reveal(s, t, lines)
         y = 380 + self.shift
@@ -258,7 +271,7 @@ class Reel:
             block = 130 + 110 * (len(lines) - 1)
             y = (SAFE_TOP + self.shift + SAFE_BOTTOM) / 2 - block / 2 + 50
         for k, ln in enumerate(lines):
-            line(d, y, ln, 120 if k == 0 else 84, shown=rv[k]); y += 130 if k == 0 else 110
+            line(d, y, ln, 120 if k == 0 else 84, shown=rv[k], **on); y += 130 if k == 0 else 110
         for r, (label, value) in enumerate(s.get("rows", [])):
             a = ease((t - 0.1 - 0.15 * r) / 0.25)
             if a <= 0: continue
@@ -274,11 +287,15 @@ class Reel:
         return im
 
     def clip(self, i, s, t):
-        im = self.clip_bg(i, t); d = ImageDraw.Draw(im)
+        im = self.clip_bg(i, t)
+        if s.get("screen"): self.key_screen(im, s, t)
+        d = ImageDraw.Draw(im)
         lines = s.get("lines", []); rv = self.reveal(s, t, lines); box = self.caption_box(s)
         tl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); td = ImageDraw.Draw(tl)
+        top = s.get("text_at") == "top"   # "text_at": "top" 이면 자막을 화면 위쪽에
+        y0, gap, size = (SAFE_TOP + self.shift + 90, 125, 92) if top else (860, 150, 104)
         for k, ln in enumerate(lines):     # 영상 위 자막은 흰 글자 + 검은 테두리, 또는 검은 상자
-            line(td, 860 + k * 150, ln, 104, color=(255, 255, 255), accent=ACCENT_ON_VIDEO, outline=not box, box=box, shown=rv[k])
+            line(td, y0 + k * gap, ln, size, color=(255, 255, 255), accent=ACCENT_ON_VIDEO, outline=not box, box=box, shown=rv[k])
         im.alpha_composite(tl)
         a = ease((t - 0.1) / 0.2)
         if a > 0:
@@ -296,11 +313,107 @@ class Reel:
             im.alpha_composite(layer)
         return im
 
+    @staticmethod
+    def green_mask(rgb):
+        """초록 화면 부분(반 크기). 화면 위 작은 표시(x)는 메우고 손가락은 남긴다."""
+        import numpy as np
+        a = np.asarray(rgb.resize((W // 2, H // 2)), dtype=np.int16)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        m = Image.fromarray(((g > 80) & (g > r * 1.3) & (g > b * 1.3)).astype(np.uint8) * 255)
+        return m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(7))
+
+    def screen_corners(self, i):
+        """영상 전체에서 초록 화면의 네 모서리를 찾고, 프레임 사이를 부드럽게 이어 흔들림을 줄인다."""
+        import numpy as np
+        if i in self.corners: return self.corners[i]
+        out = []
+        for f in self.clip_frames[i]:
+            m = np.asarray(self.green_mask(Image.open(os.path.join(self.tmp, f"clip{i}", f)).convert("RGB"))) > 0
+            ys, xs = np.nonzero(m)
+            if len(xs) < 500: out.append(out[-1] if out else None); continue
+            q = [(xs + ys).argmin(), (xs - ys).argmax(), (xs + ys).argmax(), (ys - xs).argmax()]   # 왼위, 오위, 오아래, 왼아래
+            out.append(np.array([[xs[k] * 2, ys[k] * 2] for k in q], dtype=float))
+        good = [c for c in out if c is not None]
+        out = [c if c is not None else good[0] for c in out] if good else out
+        if good:
+            arr = np.array(out); sm = arr.copy()
+            for k in range(len(arr)):
+                lo, hi = max(0, k - 3), min(len(arr), k + 4)
+                sm[k] = np.median(arr[lo:hi], axis=0)       # 튀는 값은 버리고
+            for k in range(1, len(sm)): sm[k] = sm[k - 1] * 0.5 + sm[k] * 0.5   # 살짝 늦게 따라가며 매끄럽게
+            out = list(sm)
+        self.corners[i] = out
+        return out
+
+    def key_screen(self, im, s, t):
+        """초록 화면 휴대폰 영상의 화면에 사이트 화면을 휴대폰 각도대로 붙인다. "screen": {"image": ..., "scroll": 픽셀}"""
+        import numpy as np
+        i = self.scenes.index(s); sc = s["screen"]
+        cs = self.screen_corners(i)
+        quad = cs[min(len(cs) - 1, int(t * FPS))] if cs else None
+        if quad is None: return
+        tl, tr, br, bl = quad
+        qw = (np.linalg.norm(tr - tl) + np.linalg.norm(br - bl)) / 2
+        qh = (np.linalg.norm(bl - tl) + np.linalg.norm(br - tr)) / 2
+        SWs = 900; SHs = int(SWs * qh / max(1, qw))          # 화면을 반듯하게 먼저 그리고
+        sh = self.shot(sc["image"], SWs)
+        end = min(float(sc.get("scroll", 0)) * SWs / 1080, max(0, sh.height - SHs))
+        oy = int(ease((t - SWIPE) / max(0.5, self.dur_of(s) - 0.8)) * end)
+        scr = Image.new("RGB", (SWs, SHs), (255, 255, 255)); scr.paste(sh.crop((0, oy, SWs, min(sh.height, oy + SHs))), (0, 0))
+        # 영상 빛에 맞추기: 조금 어둡게, 영상 평균 색을 살짝 섞고, 위에서 비스듬한 반사광
+        frame = np.asarray(im.convert("RGB"), dtype=np.float32)
+        tint = frame.reshape(-1, 3).mean(0)
+        a = np.asarray(scr, dtype=np.float32) * float(sc.get("light", 0.86)) * 0.9 + tint * 0.1
+        gy = np.linspace(1.04, 0.94, SHs)[:, None, None]
+        scr = Image.fromarray(np.clip(a * gy, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+        # 비스듬히 붙이기: 결과의 네 점 -> 반듯한 화면의 네 점
+        src = [(0, 0), (SWs, 0), (SWs, SHs), (0, SHs)]
+        A, B = [], []
+        for (X, Y), (u, v) in zip(quad, src):
+            A += [[X, Y, 1, 0, 0, 0, -u * X, -u * Y], [0, 0, 0, X, Y, 1, -v * X, -v * Y]]; B += [u, v]
+        coef = np.linalg.solve(np.array(A), np.array(B))
+        warped = scr.transform((W, H), Image.PERSPECTIVE, tuple(coef), Image.BICUBIC)
+        shape = Image.new("L", (SWs, SHs), 0); ImageDraw.Draw(shape).rounded_rectangle([0, 0, SWs - 1, SHs - 1], int(SWs * 0.1), fill=255)
+        shape = shape.transform((W, H), Image.PERSPECTIVE, tuple(coef), Image.BILINEAR)
+        key = self.green_mask(im.convert("RGB")).resize((W, H), Image.BILINEAR)
+        # 손가락은 화면 위로: 모서리 안이면서 초록이던 곳에만 붙인다
+        mask = Image.fromarray(np.minimum(np.asarray(shape), np.asarray(key))).filter(ImageFilter.GaussianBlur(1.2))
+        # 테두리에 남는 초록 빛 빼기
+        x0, y0 = [int(max(0, v - 40)) for v in quad.min(0)]; x1, y1 = [int(min(m, v + 40)) for v, m in zip(quad.max(0), (W, H))]
+        reg = frame[y0:y1, x0:x1]
+        reg[..., 1] = np.minimum(reg[..., 1], np.maximum(reg[..., 0], reg[..., 2]) * 1.05)
+        im.paste(Image.fromarray(frame.astype(np.uint8)).convert("RGBA"))
+        im.paste(warped.convert("RGBA"), (0, 0), mask)
+
+    def sticker(self, im, s, t):
+        """장면 가운데 톡 튀어나오는 숫자 카드. "sticker": {"lines": ["100엔", "*819원*"], "at": 0.4}"""
+        st = s.get("sticker")
+        if not st: return
+        a = (t - float(st.get("at", 0.4))) / 0.35
+        if a <= 0: return
+        sc = 0.6 + 0.4 * ease(a) + (0.08 * math.sin(a * math.pi) if a < 1 else 0)
+        ls = st.get("lines", [])[:2]
+        card = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+        hi = ON_SURFACE
+        cw = 760
+        cd.rounded_rectangle([CX - cw / 2 + 10, 40 + 14, CX + cw / 2 + 10, 480 + 14], 56, fill=(0, 0, 0, 90))
+        cd.rounded_rectangle([CX - cw / 2, 40, CX + cw / 2, 480], 56, fill=SURFACE + (255,))
+        if len(ls) == 2:
+            line(cd, 150, ls[0], 64, "bold", color=SUB, accent=hi, maxw=cw - 100)
+            line(cd, 330, ls[1], 170, color=INK, accent=hi, maxw=cw - 80)
+        elif ls:
+            line(cd, 260, ls[0], 150, color=INK, accent=hi, maxw=cw - 80)
+        if sc != 1:
+            cw2, ch2 = int(W * sc), int(520 * sc)
+            card = card.resize((cw2, ch2), Image.BILINEAR)
+        cy = int(st.get("y", H * 0.55))
+        im.alpha_composite(card, (CX - card.width // 2, cy - card.height // 2))
+
     def phone(self, s, t):
-        im = BG.copy(); d = ImageDraw.Draw(im)
+        im, on = self.backdrop(s, t); d = ImageDraw.Draw(im)
         lines = s.get("lines", [])[:3]; rv = self.reveal(s, t, lines)
         for k, ln in enumerate(lines):
-            line(d, 300 + self.shift + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold", shown=rv[k])
+            line(d, 300 + self.shift + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold", shown=rv[k], **on)
         PW, BEZ, top = 700, 22, 640 + self.shift
         PH_ = H - top + 200                       # 아래는 화면 밖으로 잘림
         SW, SH = PW - 2 * BEZ, PH_ - 2 * BEZ
@@ -359,6 +472,7 @@ class Reel:
         elif kind == "phone": im = self.phone(s, t)
         elif kind == "end": im = self.end(s, t)
         else: im = self.title(s, t)
+        self.sticker(im, s, t)
         # 첫 장면이 멈춘 화면(title)이면 기본으로 확대 효과. "zoom": true/false 로 바꿀 수 있다
         if s.get("zoom", i == 0 and kind == "title"):
             z = 1 + 0.14 * (1 - ease(t / 0.6)) + 0.03 * min(1.0, t / max(1.0, self.dur[i]))   # 크게 시작해 제자리로, 이어서 아주 천천히 다가감
@@ -381,6 +495,14 @@ class Reel:
 
     def draw_header(self, im):
         """영상 내내 위에 떠 있는 제목 띠. 중간부터 본 사람도 무슨 영상인지 알 수 있게."""
+        if not hasattr(self, "_head") and self.tag:   # 작은 꼬리표: 한 줄로 합쳐 강조색 알약 모양
+            hd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(hd)
+            txt = " ".join(self.header.get("lines", [])); f = font("heavy", 48)
+            tw = d.textlength(txt.replace("*", ""), font=f)
+            ink = INK if contrast(INK, ACCENT) >= contrast((255, 255, 255), ACCENT) else (255, 255, 255)
+            d.rounded_rectangle([CX - tw / 2 - 36, SAFE_TOP + 4, CX + tw / 2 + 36, SAFE_TOP + 86], 41, fill=ACCENT + (245,))
+            line(d, SAFE_TOP + 45, txt, 48, color=ink, accent=ink, maxw=960)
+            self._head = hd
         if not hasattr(self, "_head"):
             hd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(hd)
             d.rectangle([0, SAFE_TOP - 30, W, SAFE_TOP + HEADER_H], fill=(12, 12, 16, 235))
