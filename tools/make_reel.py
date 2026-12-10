@@ -147,18 +147,42 @@ def parts(s):
     return [(t, i % 2 == 1) for i, t in enumerate(re.split(r"\*", s)) if t]
 
 
-def line(d, y, s, size, kind="heavy", color=TEXT, accent=ACCENT, outline=False, maxw=940):
-    ps = parts(s)
+def tokens(s):
+    """'만 원이면 *257바트*' -> [('만 ', False), ('원이면 ', False), ('257바트', True)] (단어 단위)"""
+    return [(w, hi) for t, hi in parts(s) for w in re.findall(r"\s*\S+\s*", t)]
+
+
+def ntok(s): return len(tokens(s))
+
+
+def line(d, y, s, size, kind="heavy", color=TEXT, accent=ACCENT, outline=False, maxw=940, shown=None, box=False):
+    """한 줄을 가운데 맞춰 쓴다. shown: 보일 단어 수(소수 부분은 다음 단어가 톡 튀어나오는 정도). None 이면 다 보인다.
+    box: 글자 뒤에 반투명 검은 상자(영상 위 자막용, 투명 레이어에 그릴 때만)."""
+    ts = tokens(s)
     while size > 24:
         f = font(kind, size)
-        total = sum(d.textlength(t, font=f) for t, _ in ps)
+        total = sum(d.textlength(t, font=f) for t, _ in ts)
         if total <= maxw: break
         size -= 4
+    if shown is None: shown = len(ts)
+    if shown <= 0: return
     x = CX - total / 2
-    for t, hi in ps:
-        kw = {"stroke_width": max(4, size // 12), "stroke_fill": (0, 0, 0)} if outline else {}
-        d.text((x, y), t, font=f, fill=accent if hi else color, anchor="lm", **kw)
-        x += d.textlength(t, font=f)
+    if box:   # 상자는 나타난 단어까지만 펼쳐진다
+        pad = size * 0.28
+        m = min(len(ts), math.ceil(shown))
+        upto = sum(d.textlength(t, font=f) for t, _ in ts[:m - 1]) + d.textlength(ts[m - 1][0].rstrip(), font=f)
+        d.rounded_rectangle([x - pad, y - size * 0.68, x + upto + pad, y + size * 0.62], int(size * 0.3), fill=(0, 0, 0, 165))
+    for k, (t, hi) in enumerate(ts):
+        tw = d.textlength(t, font=f)
+        if k >= shown: break
+        a = min(1.0, shown - k)                         # 0~1: 이 단어가 나타난 정도
+        sz = size if a >= 1 else max(12, int(size * (1 + 0.1 * (1 - ease(a)))))   # 살짝 크게 떴다가 제자리로
+        ff = f if sz == size else font(kind, sz)
+        kw = {"stroke_width": max(4, sz // 12), "stroke_fill": (0, 0, 0)} if outline else {}
+        core = t.strip()
+        cx = x + d.textlength(t[:len(t) - len(t.lstrip())], font=f) + d.textlength(core, font=f) / 2
+        d.text((cx, y), core, font=ff, fill=accent if hi else color, anchor="mm", **kw)
+        x += tw
 
 
 def gradient():
@@ -225,9 +249,10 @@ class Reel:
     def title(self, s, t):
         im = BG.copy(); d = ImageDraw.Draw(im)
         lines = s.get("lines", [])
+        rv = self.reveal(s, t, lines)
         y = 380
         for k, ln in enumerate(lines):
-            line(d, y, ln, 120 if k == 0 else 84); y += 130 if k == 0 else 110
+            line(d, y, ln, 120 if k == 0 else 84, shown=rv[k]); y += 130 if k == 0 else 110
         for r, (label, value) in enumerate(s.get("rows", [])):
             a = ease((t - 0.1 - 0.15 * r) / 0.25)
             if a <= 0: continue
@@ -244,11 +269,14 @@ class Reel:
 
     def clip(self, i, s, t):
         im = self.clip_bg(i, t); d = ImageDraw.Draw(im)
+        lines = s.get("lines", []); rv = self.reveal(s, t, lines); box = self.caption_box(s)
+        tl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); td = ImageDraw.Draw(tl)
+        for k, ln in enumerate(lines):     # 영상 위 자막은 흰 글자 + 검은 테두리, 또는 검은 상자
+            line(td, 860 + k * 150, ln, 104, color=(255, 255, 255), accent=ACCENT_ON_VIDEO, outline=not box, box=box, shown=rv[k])
+        im.alpha_composite(tl)
         a = ease((t - 0.1) / 0.2)
         if a > 0:
             layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
-            for k, ln in enumerate(s.get("lines", [])):
-                line(ld, 860 + k * 130, ln, 104, color=(255, 255, 255), accent=ACCENT_ON_VIDEO, outline=True)   # 영상 위 자막은 늘 흰 글자 + 검은 테두리
             card = s.get("card")
             if card:
                 y = 1150
@@ -264,8 +292,9 @@ class Reel:
 
     def phone(self, s, t):
         im = BG.copy(); d = ImageDraw.Draw(im)
-        for k, ln in enumerate(s.get("lines", [])[:3]):
-            line(d, 300 + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold")
+        lines = s.get("lines", [])[:3]; rv = self.reveal(s, t, lines)
+        for k, ln in enumerate(lines):
+            line(d, 300 + k * 110, ln, 96 if k == 0 else 64, "heavy" if k == 0 else "bold", shown=rv[k])
         PW, BEZ, top = 700, 22, 640
         PH_ = H - top + 200                       # 아래는 화면 밖으로 잘림
         SW, SH = PW - 2 * BEZ, PH_ - 2 * BEZ
@@ -284,8 +313,9 @@ class Reel:
     def end(self, s, t):
         im = Image.new("RGBA", (W, H), PRIMARY + (255,)); d = ImageDraw.Draw(im)
         y = 560
-        for ln in s.get("lines", []):
-            line(d, y, ln, 110); y += 140
+        lines = s.get("lines", []); rv = self.reveal(s, t, lines)
+        for k, ln in enumerate(lines):
+            line(d, y, ln, 110, shown=rv[k]); y += 140
         dom = s.get("domain", BRAND["domain"])
         if dom:
             d.rounded_rectangle([140, y + 60, W - 140, y + 250], 40, fill=SURFACE)
@@ -301,12 +331,34 @@ class Reel:
     def dur_of(self, s):
         return self.dur[self.scenes.index(s)]
 
+    def reveal(self, s, t, lines):
+        """장면 시간 t 에 줄마다 보일 단어 수. reel.json 의 "text_motion": "line" 이면 한 번에 다 보인다."""
+        if self.spec.get("text_motion", "words") != "words": return [None] * len(lines)
+        i = self.scenes.index(s)
+        n = sum(ntok(l) for l in lines) or 1
+        start = 0.1 if i == 0 else SWIPE * 0.6
+        step = min(float(self.spec.get("word_seconds", 0.14)), max(0.05, (self.dur[i] * 0.55 - start) / n))
+        p = (t - start) / step
+        out, before = [], 0
+        for l in lines:
+            out.append(max(0.0, p - before)); before += ntok(l)
+        return out
+
+    def caption_box(self, s):
+        return s.get("caption", self.spec.get("caption", "outline")) == "box"
+
     def scene(self, i, t):
         s = self.scenes[i]; kind = s.get("type", "title")
-        if kind == "clip": return self.clip(i, s, t)
-        if kind == "phone": return self.phone(s, t)
-        if kind == "end": return self.end(s, t)
-        return self.title(s, t)
+        if kind == "clip": im = self.clip(i, s, t)
+        elif kind == "phone": im = self.phone(s, t)
+        elif kind == "end": im = self.end(s, t)
+        else: im = self.title(s, t)
+        # 첫 장면이 멈춘 화면(title)이면 기본으로 확대 효과. "zoom": true/false 로 바꿀 수 있다
+        if s.get("zoom", i == 0 and kind == "title"):
+            z = 1 + 0.14 * (1 - ease(t / 0.6)) + 0.03 * min(1.0, t / max(1.0, self.dur[i]))   # 크게 시작해 제자리로, 이어서 아주 천천히 다가감
+            zw, zh = int(W * z), int(H * z)
+            im = im.resize((zw, zh), Image.BILINEAR).crop(((zw - W) // 2, (zh - H) // 2, (zw - W) // 2 + W, (zh - H) // 2 + H))
+        return im
 
     def frame(self, sec):
         st = self.starts()
@@ -363,9 +415,56 @@ class Reel:
             out += [(f, max(0.0, t), vol) for t in times if t < total]
         return out
 
+    # ---------- 커버 ----------
+    def cover(self):
+        """cover.png(1080x1920)와, 프로필 격자에서 보이는 모습 cover-grid.png(가운데 3:4)를 만든다.
+        reel.json 의 "cover": {"lines": [...], "tag": "작은 꼬리표", "image": "그림", "video": "영상", "at": 초}. 없으면 첫 장면으로."""
+        c = self.spec.get("cover", {}); first = self.scenes[0]
+        lines = c.get("lines") or first.get("lines", [])
+        photo = None
+        if c.get("image"):
+            photo = Image.open(self.path(c["image"])).convert("RGB")
+        elif c.get("video"):
+            f = os.path.join(self.tmp, "cover.jpg")
+            subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", str(c.get("at", 0)), "-i", self.path(c["video"]),
+                            "-frames:v", "1", f], check=True)
+            photo = Image.open(f).convert("RGB")
+        elif first.get("type") == "clip":
+            photo = self.clip_bg(0, min(1.0, self.dur[0] / 2)).convert("RGB")
+        if photo:
+            k = max(W / photo.width, H / photo.height)
+            photo = photo.resize((math.ceil(photo.width * k), math.ceil(photo.height * k)), Image.LANCZOS)
+            im = photo.crop(((photo.width - W) // 2, (photo.height - H) // 2, (photo.width - W) // 2 + W, (photo.height - H) // 2 + H)).convert("RGBA")
+            shade = Image.new("RGBA", (W, H)); sd = ImageDraw.Draw(shade)
+            for y in range(H):   # 가운데가 조금 더 어둡게: 글자가 잘 보이도록
+                sd.line([(0, y), (W, y)], fill=(0, 0, 0, int(70 + 80 * math.exp(-((y - H / 2) / 520) ** 2))))
+            im.alpha_composite(shade)
+            color, accent, outline = (255, 255, 255), ACCENT_ON_VIDEO, True
+        else:
+            im = BG.copy(); color, accent, outline = TEXT, ACCENT, False
+        d = ImageDraw.Draw(im)
+        # 프로필 격자는 가운데 3:4(1080x1440)만 보여요: 글자는 y 520~1400 안에
+        sizes = [150 if k == 0 else 120 for k in range(len(lines))]
+        gap = [s_ + 34 for s_ in sizes]
+        tag = c.get("tag")
+        block = sum(gap) + (130 if tag else 0)
+        y = H / 2 - block / 2 + (130 if tag else 0) + sizes[0] / 2 if lines else H / 2
+        if tag:
+            f = font("bold", 46); tw = d.textlength(tag, font=f); ty = y - sizes[0] / 2 - 90
+            d.rounded_rectangle([CX - tw / 2 - 36, ty - 40, CX + tw / 2 + 36, ty + 40], 40, fill=ACCENT)
+            d.text((CX, ty), tag, font=f, fill=INK if contrast(INK, ACCENT) >= contrast(SURFACE, ACCENT) else SURFACE, anchor="mm")
+        for k, ln in enumerate(lines):
+            line(d, y, ln, sizes[k], color=color, accent=accent, outline=outline, maxw=900)
+            y += gap[k]
+        out = os.path.join(self.work, "cover.png"); im.convert("RGB").save(out)
+        grid = im.convert("RGB").crop((0, (H - 1440) // 2, W, (H + 1440) // 2)).resize((540, 720), Image.LANCZOS)
+        grid.save(os.path.join(self.work, "cover-grid.png"))
+        if not getattr(self, "quiet", False): print("저장:", out, "(프로필 격자 모습: cover-grid.png)")
+
     # ---------- 만들기 ----------
     def preview(self):
         self.prepare_clips()
+        if not getattr(self, "quiet", False): self.cover()
         n = len(self.scenes); sheet = Image.new("RGB", (360 * n, 640))
         st = self.starts()
         for i in range(n):
@@ -426,6 +525,7 @@ class Reel:
         p.stdin.close(); p.wait()
         if p.returncode: sys.exit("영상 만들기에 실패했어요 (ffmpeg 오류).")
         print("저장:", out)
+        self.cover()
 
 
 def sample(out):
